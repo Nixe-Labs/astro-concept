@@ -76,7 +76,7 @@ export const occasions: Occasion[] = [
   { slug: "corporate", n: "01", title: "Corporate", subtitle: "Events & Conferences", copy: "Trade shows, product launches and company events. Custom branding turns every photo into shareable marketing your guests hand out themselves.",
     eventType: "Corporate", cue: "corporate", heroLine: { pre: "Every photo becomes shareable", accent: "marketing" }, bookLabel: "Book your corporate event", live: false },
   { slug: "weddings", n: "02", title: "Weddings", subtitle: "Ceremonies & Receptions", copy: "Roaming coverage reaches every table, every dance, every laugh - without your guests leaving their seats.",
-    eventType: "Wedding", cue: "wedding", heroLine: { pre: "Every table, every dance, every", accent: "laugh" }, bookLabel: "Book your wedding", live: true },
+    eventType: "Wedding", cue: "wedding", heroLine: { pre: "Every table, every dance, every", accent: "laugh" }, bookLabel: "Book your wedding", live: false },
   { slug: "birthdays", n: "03", title: "Birthdays", subtitle: "Milestones & Celebrations", copy: "Milestone birthdays, anniversaries and special celebrations deserve an experience your guests will remember long after the event ends.",
     eventType: "Birthday", cue: "birthday", heroLine: { pre: "Remembered long after the", accent: "night", post: "ends" }, bookLabel: "Book your celebration", live: false },
   { slug: "private-and-galas", n: "04", title: "Private & Galas", subtitle: "Galas & Special Events", copy: "Fundraisers, award ceremonies and exclusive parties. Astro adds sophistication while quietly capturing the authentic moments.",
