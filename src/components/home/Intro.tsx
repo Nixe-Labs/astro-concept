@@ -80,14 +80,17 @@ export default function Intro() {
       el.removeEventListener("animationend", onEnd);
       SKIPS.forEach((e) => removeEventListener(e, fire));
     };
-    async function fire() {
+    async function fire(skippedBy?: Event) {
       if (fired) return;
       fired = true;
       stop();
-      // the tap that skipped ends after the overlay has gone: its click must not land on the CTA it was covering
-      const swallow = (e: Event) => (e.preventDefault(), e.stopPropagation());
-      addEventListener("click", swallow, true);
-      setTimeout(() => removeEventListener("click", swallow, true), 600);
+      // the tap that skipped ends after the overlay has gone: its click must not land on the CTA it was covering.
+      // Only that one click: when the countdown simply ends, the visitor's next tap is theirs.
+      if (skippedBy) {
+        const swallow = (e: Event) => (e.preventDefault(), e.stopPropagation());
+        addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => removeEventListener("click", swallow, true), 600);
+      }
       await flash({ streak: true }); // resolves at the peak: swap what's under the white
       handOver();
     }

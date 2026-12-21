@@ -9,6 +9,7 @@ const uncovered = (page: Page) =>
 test("there and back: the opening plays once and nothing is left covering the page", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-intro", "0", { timeout: 15_000 });
+  await expect(page.locator("html")).not.toHaveClass(/is-locked/); // the opening has handed the page back
 
   await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
