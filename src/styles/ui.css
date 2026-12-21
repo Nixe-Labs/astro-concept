@@ -38,7 +38,7 @@ html[data-tier="light"] .ui-rack__inner { filter: none; }
   transform: translateX(-120%);
 }
 .ui-cta:hover::after { transform: translateX(120%); transition: transform 0.9s var(--ease-out); }
-.ui-cta--sm { --pad-y: 12px; --pad-x: 18px; min-height: 42px; font-size: 0.7rem; }
+.ui-cta--sm { --pad-y: 12px; --pad-x: 18px; min-height: 44px; font-size: 0.7rem; }
 .ui-cta[aria-disabled="true"], .ui-cta:disabled { opacity: 0.6; pointer-events: none; }
 
 /* ---------- LazyVideo ---------- */

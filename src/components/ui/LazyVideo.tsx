@@ -31,6 +31,7 @@ export default function LazyVideo({
   const wrap = useRef<HTMLDivElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<"idle" | "playing" | "blocked">("idle");
+  const [paused, setPaused] = useState(true);
   const auto = autoPlay && tier === "full";
 
   const start = () => {
@@ -54,6 +55,7 @@ export default function LazyVideo({
     io.observe(w);
     const onPlaying = () => {
       setState("playing");
+      setPaused(false);
       onReady?.();
     };
     const onMeta = () => {
@@ -62,12 +64,16 @@ export default function LazyVideo({
     const onTime = () => {
       if (segment && (v.currentTime >= segment[1] || v.currentTime < segment[0] - 0.3)) v.currentTime = segment[0];
     };
+    // keeps the frame it stopped on; without autoplay (or once the tier drops) a paused clip offers the play button
+    const onPause = () => setPaused(true);
     v.addEventListener("playing", onPlaying);
+    v.addEventListener("pause", onPause);
     v.addEventListener("loadedmetadata", onMeta);
     v.addEventListener("timeupdate", onTime);
     return () => {
       io.disconnect();
       v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("pause", onPause);
       v.removeEventListener("loadedmetadata", onMeta);
       v.removeEventListener("timeupdate", onTime);
       v.pause();
@@ -76,7 +82,7 @@ export default function LazyVideo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [a.src, auto, segment?.[0], segment?.[1]]);
 
-  const showPlay = state !== "playing" && (!auto || state === "blocked");
+  const showPlay = auto ? state === "blocked" : paused;
 
   return (
     <div

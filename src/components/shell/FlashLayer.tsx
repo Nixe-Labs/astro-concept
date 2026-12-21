@@ -16,7 +16,7 @@ export default function FlashLayer() {
           const calm = document.documentElement.dataset.tier === "calm";
           const peak = calm ? 0.18 : (o.strength ?? 1);
           sound.shutter();
-          if (!calm) navigator.vibrate?.(10);
+          if (!calm && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(10); // an automatic flash can't buzz
           const tl = gsap.timeline();
           tl.set(white.current, { opacity: 0 })
             .to(white.current, { opacity: peak, duration: calm ? 0.25 : 0.05, ease: "none", onComplete: resolve })

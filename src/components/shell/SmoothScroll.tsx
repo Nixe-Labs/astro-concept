@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, isFinePointer } from "@/lib/motion";
-import { getLenis, setLenis } from "@/lib/scroll";
+import { getLenis, scrollToId, setLenis } from "@/lib/scroll";
 import { useTier } from "@/lib/stage";
 
 let popped = false; // back/forward keeps its scroll position
@@ -32,10 +32,26 @@ export default function SmoothScroll() {
 
   // a new page starts at the top (unless it was opened on an anchor), and scenes re-measure
   useEffect(() => {
-    if (!location.hash && !popped) getLenis()?.scrollTo(0, { immediate: true });
+    const hash = location.hash.slice(1); // every id on the site is a plain slug
+    if (!hash && !popped) getLenis()?.scrollTo(0, { immediate: true });
     popped = false;
+    // pins set up as scenes mount push an anchor down the page: hold it in place until the visitor takes over
+    const anchor = () => scrollToId(hash, true);
+    const release = () => {
+      ScrollTrigger.removeEventListener("refresh", anchor);
+      ["wheel", "touchstart", "keydown"].forEach((e) => removeEventListener(e, release));
+    };
+    if (hash) {
+      ScrollTrigger.addEventListener("refresh", anchor);
+      ["wheel", "touchstart", "keydown"].forEach((e) => addEventListener(e, release, { passive: true }));
+    }
     const t = setTimeout(() => ScrollTrigger.refresh(), 350);
-    return () => clearTimeout(t);
+    const done = setTimeout(release, 5000);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(done);
+      release();
+    };
   }, [pathname]);
 
   return null;
