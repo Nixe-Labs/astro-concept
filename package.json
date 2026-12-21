@@ -1,0 +1,32 @@
+{
+  "name": "astro-concept",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial 'Lights Down' cinematic website concept for Astro Photobot (Melbourne).",
+  "scripts": {
+    "dev": "next dev --port 3100",
+    "build": "next build",
+    "serve": "python3 -m http.server 3200 --directory out",
+    "test:unit": "node --test --experimental-strip-types --no-warnings tests/unit/*.test.ts",
+    "test:e2e": "playwright test",
+    "shoot": "node scripts/shoot.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@use-gesture/react": "^10.3.1",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "next": "16.5.3",
+    "ogl": "^1.0.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19",
+    "typescript": "5.9.3"
+  }
+}

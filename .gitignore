@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.media-src/
+.superpowers/
+test-results/
+playwright-report/
+shots/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
