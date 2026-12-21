@@ -3,8 +3,11 @@ import RackTitle from "@/components/ui/RackTitle";
 import CtaButton from "@/components/ui/CtaButton";
 import GoogleBadge from "@/components/ui/GoogleBadge";
 import Logo from "@/components/ui/Logo";
+import LazyVideo from "@/components/ui/LazyVideo";
+import LitFrame from "@/components/ui/LitFrame";
 import { flash } from "@/lib/flash";
 import { CUE_NAMES } from "@/lib/cues";
+import { clips } from "@/lib/media";
 
 /** Dev-only: the shell primitives and every lighting cue. */
 export default function ShellLab() {
@@ -20,6 +23,12 @@ export default function ShellLab() {
           <GoogleBadge />
           <Logo blink />
         </div>
+      </section>
+      <section id="lab-media" className="u-section u-wrap" data-cue="party" style={{ display: "grid", gap: 32, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", alignItems: "center", padding: "80px 0" }}>
+        <div style={{ aspectRatio: "16 / 10", borderRadius: 18, overflow: "hidden" }}>
+          <LazyVideo asset={clips.mDancers} />
+        </div>
+        <LitFrame media={clips.wedSam2} className="lab-frame" />
       </section>
       {CUE_NAMES.map((c) => (
         <section key={c} id={c} data-cue={c} className="u-section u-wrap" style={{ minHeight: "70svh", display: "grid", placeItems: "center" }}>

@@ -81,9 +81,14 @@ cut $O/clips/mLaughing.mp4 27 "$M" 1863 1899 "$P" "$M" 2844 2887 "$P"
 cut $O/clips/mPartyNeon.mp4 27 "$M" 492 555 "$P"
 
 # --- Their occasion edits, whole and muted.
-for pair in wedSam2:wedding-sam2 corpScanpan:corporate-scanpan70 galaExpo:gala-bridal-expo; do
+for pair in corpScanpan:corporate-scanpan70 galaExpo:gala-bridal-expo; do
   ff -i "$S/occ/${pair#*:}.mp4" -vf "$P" -an "${X264[@]}" -crf 27 "$O/clips/${pair%%:*}.mp4"
 done
+# wedSam2 is rotated to open on Astro's welcome screen with the couple's names (the shot at 5.367 s), so its
+# poster (= first frame) is that screen; the loop still plays every shot once.
+ff -i "$S/occ/wedding-sam2.mp4" -filter_complex \
+  "[0:v]split[s1][s2];[s1]trim=start=5.366667,setpts=PTS-STARTPTS,$P[a];[s2]trim=end=5.366667,setpts=PTS-STARTPTS,$P[b];[a][b]concat=n=2:v=1:a=0[v]" \
+  -map "[v]" -an "${X264[@]}" -crf 27 "$O/clips/wedSam2.mp4"
 
 for c in ohAwesome ohBetter ohSpeechless wedSam2 corpScanpan galaExpo mWelcomeNames mTouchStart mPrintInHand \
   mPrintsPile mBrideGroom mDancers mScreenSelfie mFamily mLaughing mPartyNeon; do poster $c; done

@@ -42,7 +42,7 @@ html[data-tier="light"] .ui-rack__inner { filter: none; }
 .ui-cta[aria-disabled="true"], .ui-cta:disabled { opacity: 0.6; pointer-events: none; }
 
 /* ---------- LazyVideo ---------- */
-.ui-video { position: relative; overflow: hidden; background: #000; }
+.ui-video { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
 .ui-video__poster, .ui-video__el { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: var(--fit, cover); object-position: var(--pos, 50% 50%); }
 .ui-video__el { opacity: 0; transition: opacity 0.6s var(--ease-soft); }
 .ui-video.is-playing .ui-video__el { opacity: 1; }
@@ -56,9 +56,9 @@ html[data-tier="light"] .ui-rack__inner { filter: none; }
 
 /* ---------- LitFrame: a tall clip lit like a screen in a dark room ---------- */
 .ui-frame { position: relative; isolation: isolate; }
-.ui-frame__glow {
-  position: absolute; inset: 4% -10% -6%; z-index: -1; border-radius: 40px; overflow: hidden;
-  filter: blur(42px) saturate(1.5); opacity: 0.6; transform: scale(1.04);
+.ui-frame__glow { /* inset stays inside the frame: blur is ink overflow only, so phones never scroll sideways */
+  position: absolute; inset: 3% 0 -5%; z-index: -1; border-radius: 40px; overflow: hidden;
+  filter: blur(46px) saturate(1.5); opacity: 0.62;
 }
 .ui-frame__glow img { width: 100%; height: 100%; object-fit: cover; }
 .ui-frame__screen {
