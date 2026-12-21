@@ -1,0 +1,214 @@
+/* Scene 9, everything is taken care of: a production run sheet clipped to a board under a cool work lamp. Prefix rs-. */
+
+.rs {
+  --rs-ink: #0d1015;
+  --rs-ink-2: rgb(13 16 21 / 0.74);
+  --rs-rule: rgb(13 16 21 / 0.2);
+  --rs-paper: #eaeff4;
+  --rs-pen: #1f45d6; /* the ballpoint */
+  --rs-stamp: rgb(0 102 255 / 0.9); /* electric-blue stamp ink */
+  --rs-pen-ease: cubic-bezier(0.62, 0.02, 0.28, 1);
+  /* the rubber's uneven print: patchy pressure (coarse noise) times speckled voids (fine noise) */
+  --rs-distress: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='d' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.2' result='a'/><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.3 0 0 0 2.55' result='b'/><feComposite in='a' in2='b' operator='arithmetic' k1='1'/></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>");
+  padding-top: clamp(104px, 24vw, 200px);
+  padding-bottom: clamp(56px, 12vw, 140px);
+}
+
+/* ---------- head ---------- */
+.rs__head { display: grid; gap: 18px; }
+.rs__label { display: flex; align-items: center; gap: 12px; }
+.rs__label::before { /* a cue light in the room's current colour */
+  --c: color-mix(in oklab, var(--cue-a) 70%, var(--ice));
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c);
+}
+.rs__title { font-size: var(--t-h2); }
+.rs__title em { font-size: 1.14em; line-height: 0.8; }
+
+/* ---------- the desk: the lamp's pool of cool light (kept inside the page width: no sideways scroll) ---------- */
+.rs-desk { position: relative; isolation: isolate; margin-top: clamp(36px, 9vw, 84px); padding-inline: 12px; }
+.rs-desk::before {
+  content: ""; position: absolute; z-index: -1; inset: -90px 0 -40px; pointer-events: none;
+  background:
+    radial-gradient(70% 40% at 38% 12%, rgb(214 230 255 / 0.17), transparent 72%),
+    radial-gradient(90% 60% at 50% 46%, rgb(160 190 235 / 0.07), transparent 74%);
+  /* the box starts above the desk, where the pool is still lit: fade its top so it never cuts a line through the title */
+  -webkit-mask-image: linear-gradient(transparent, #000 220px); mask-image: linear-gradient(transparent, #000 220px);
+}
+
+/* ---------- the board ---------- */
+.rs-board {
+  position: relative; max-width: 860px; margin-inline: auto; padding: 32px 7px 9px; border-radius: 12px;
+  background:
+    radial-gradient(120% 60% at 18% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    linear-gradient(160deg, #363c46, #20242b 42%, #15181d);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.12), inset -1px -1px 0 rgb(0 0 0 / 0.6),
+    0 2px 0 #07080a, 14px 30px 50px rgb(0 0 0 / 0.6), 3px 8px 16px rgb(0 0 0 / 0.45);
+}
+
+/* the clip pinches the paper's top edge */
+.rs-clip {
+  position: absolute; z-index: 3; left: 50%; top: 4px; width: min(46%, 196px); height: auto; translate: -50% 0;
+  filter: drop-shadow(2px 5px 4px rgb(0 0 0 / 0.42));
+}
+
+/* ---------- the paper ---------- */
+.rs-paper {
+  position: relative; z-index: 1; padding: 34px 16px 28px; border-radius: 2px;
+  color: var(--rs-ink); background-color: var(--rs-paper);
+  background-image:
+    radial-gradient(110% 46% at 22% 0%, rgb(255 255 255 / 0.6), transparent 70%), /* under the lamp */
+    linear-gradient(172deg, transparent 50%, rgb(40 60 90 / 0.07)), /* falling off */
+    linear-gradient(to top, rgb(255 255 255 / 0.45), transparent 5px, rgb(26 38 60 / 0.05) 12px, transparent 26px), /* the bottom edge lifts a little */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .05  0 0 0 0 .07  0 0 0 0 .1  .55 0 0 0 -.22'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>"); /* the paper's tooth */
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.25), 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 18px rgb(0 0 0 / 0.22);
+  font-family: var(--f-mono), ui-monospace, monospace;
+  text-wrap: pretty; /* no one-word last lines ("fun.", "time.") */
+}
+.rs-paper :focus-visible { outline-color: var(--electric); }
+
+/* letterhead */
+.rs-doc { position: relative; padding-bottom: 18px; border-bottom: 2px solid var(--rs-ink); }
+.rs-doc__kicker, .rs-doc__name { padding-right: 58px; }
+.rs-doc__kicker { font: 600 0.7rem/1.3 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; }
+.rs-doc__name {
+  margin-top: 10px; font: 800 1.5rem/1 var(--f-display); font-stretch: 125%; font-variation-settings: "wdth" 125;
+  text-transform: uppercase; letter-spacing: 0.005em;
+}
+.rs-doc__meta { margin-top: 10px; font: 500 0.66rem/1.7 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--rs-ink-2); }
+.rs-doc__meta span { white-space: nowrap; }
+.rs-doc__mark { /* their mark, printed in a dark tile */
+  position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 9px;
+  background: #0b0d11; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.rs-doc__mark .ui-logo__mark { width: 34px; height: 34px; }
+
+/* column heads (desktop) */
+.rs-cols { display: none; }
+
+/* ---------- the steps, in their blocks ---------- */
+.rs-block { padding-top: 18px; }
+.rs-when {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 2px;
+  background: rgb(13 16 21 / 0.07); font: 700 0.72rem/1.3 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase;
+}
+.rs-when::before { content: ""; flex: none; width: 7px; height: 7px; background: var(--rs-ink); }
+.rs-step {
+  display: grid; grid-template-columns: minmax(0, 1fr) 34px; column-gap: 12px; margin: 0; padding: 14px 2px 14px 10px;
+}
+.rs-step + .rs-step { border-top: 1px dashed var(--rs-rule); }
+.rs-step__title { grid-column: 1; display: flex; gap: 12px; font: 700 1rem/1.3 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.rs-step__n { font-weight: 500; color: var(--rs-ink-2); }
+/* phones: the tick sits on the title row and the copy takes the full width under both (-6px: the tick can't pad the row) */
+.rs-step__copy { grid-column: 1 / -1; margin-top: 6px; font-size: 0.9375rem; line-height: 1.55; }
+.rs-step .rs-tick { grid-column: 2; grid-row: 1; margin-block: -8px -6px; }
+
+/* ---------- the inclusions checklist ---------- */
+.rs-label {
+  margin-top: 30px; padding-bottom: 10px; border-bottom: 2px solid var(--rs-ink);
+  font: 700 0.78rem/1.3 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase;
+}
+.rs-list { list-style: none; padding: 0; margin-top: 4px; }
+.rs-item {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; align-items: start; padding: 11px 0;
+  border-bottom: 1px dotted rgb(13 16 21 / 0.28); font-size: 0.9375rem; line-height: 1.5;
+}
+.rs-item .rs-tick { margin-top: -7px; }
+
+/* ---------- ticks: a printed box, and a pen stroke that draws itself ---------- */
+.rs-tick { display: block; width: 34px; height: 34px; overflow: visible; }
+.rs-tick__box { fill: none; stroke: var(--rs-ink); stroke-width: 1.3; }
+/* dash 1, gap 1.2 and the hidden offset 1.08: the round cap of the hidden stroke can't peek in at its start */
+.rs-tick__pen {
+  fill: none; stroke: var(--rs-pen); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 1.2; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s var(--rs-pen-ease);
+}
+/* the row's words ink up from 60% as the pen lands: opacity, so it stays on the compositor (62% ink is still >= 4.7:1 on the darkest paper) */
+.rs-row > :not(svg) { transition: opacity 0.7s var(--ease-soft) 0.12s; }
+html.js:not([data-tier="calm"]) .rs-row[data-ticked="false"] > :not(svg) { opacity: 0.62; }
+html.js:not([data-tier="calm"]) .rs-row[data-ticked="false"] .rs-tick__pen { stroke-dashoffset: 1.08; }
+
+/* ---------- the stamp: electric-blue ink, distressed, thunked on at the end ---------- */
+/* multiply sits on the outer element: the thunk's transform makes it the group that blends into the paper */
+.rs-stamp {
+  position: relative; z-index: 2; width: fit-content; margin: 4px 2px -14px auto; pointer-events: none; mix-blend-mode: multiply;
+}
+.rs-stamp__ink {
+  position: relative; display: block; padding: 12px 18px 10px; border: 3.5px solid currentColor; border-radius: 7px;
+  color: var(--rs-stamp); rotate: -8deg;
+  font: 800 1.6rem/0.98 var(--f-display); font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: 0.01em;
+  text-transform: uppercase; text-align: center;
+  -webkit-mask-image: var(--rs-distress); mask-image: var(--rs-distress);
+}
+.rs-stamp__ink::before { /* the inner rule of the rubber */
+  content: ""; position: absolute; inset: 4px; border: 1.5px solid currentColor; border-radius: 4px;
+}
+/* "set" (stamped while off-screen, after a jump past the sheet) matches neither rule: simply there, no thunk, no shake */
+html.js:not([data-tier="calm"]) .rs[data-stamped="false"] .rs-stamp { visibility: hidden; }
+html.js:not([data-tier="calm"]) .rs[data-stamped="true"] .rs-stamp { animation: rs-thunk 0.42s both; }
+/* the drop accelerates into the paper (impact at 70% = IMPACT_MS in RunSheet.tsx), then the rubber rebounds a hair */
+@keyframes rs-thunk {
+  0% { opacity: 0; transform: scale(1.6) rotate(4deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4); }
+  50% { opacity: 0.5; }
+  70% { opacity: 1; transform: scale(1) rotate(0deg); animation-timing-function: ease-out; }
+  84% { transform: scale(1.025); }
+  100% { opacity: 1; transform: none; }
+}
+/* the clipboard takes the hit */
+html.js:not([data-tier="calm"]) .rs[data-stamped="true"] .rs-board { animation: rs-shake 0.34s 0.29s ease-out; }
+@keyframes rs-shake {
+  20% { translate: 1px 3px; }
+  45% { translate: -1px -1.5px; }
+  70% { translate: 0.5px 1px; }
+}
+
+/* ---------- foot: the pricing note and the CTA ---------- */
+.rs-foot { display: grid; justify-items: start; gap: 18px; margin-top: 22px; padding-top: 20px; border-top: 2px solid var(--rs-ink); }
+.rs-foot__note { font-size: 0.9375rem; line-height: 1.55; font-weight: 500; }
+
+/* ---------- desktop: the board centred, a little askew, the lamp from the top-left ---------- */
+@media (min-width: 900px) {
+  .rs-desk { padding-inline: var(--gutter); }
+  .rs-desk::before {
+    inset: -160px 0 -80px;
+    background:
+      radial-gradient(38% 42% at 28% 12%, rgb(214 230 255 / 0.22), transparent 72%),
+      radial-gradient(58% 62% at 50% 52%, rgb(160 190 235 / 0.09), transparent 74%);
+  }
+  .rs-board { padding: 44px 14px 14px; rotate: -1.5deg; border-radius: 16px; }
+  .rs-clip { top: 6px; width: 240px; }
+  .rs-paper { padding: 60px 64px 56px; rotate: 0.35deg; transform-origin: 50% 0; }
+
+  .rs-doc { padding-bottom: 24px; }
+  .rs-doc__kicker, .rs-doc__name { padding-right: 84px; }
+  .rs-doc__kicker { font-size: 0.78rem; }
+  .rs-doc__name { margin-top: 12px; font-size: 2.3rem; }
+  .rs-doc__meta { font-size: 0.74rem; }
+  .rs-doc__mark { width: 62px; height: 62px; border-radius: 12px; }
+  .rs-doc__mark .ui-logo__mark { width: 46px; height: 46px; }
+
+  .rs-cols {
+    display: grid; grid-template-columns: 220px minmax(0, 1fr) 44px; column-gap: 20px; padding: 18px 0 10px;
+    border-bottom: 1px solid var(--rs-ink); font: 600 0.66rem/1 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--rs-ink-2);
+  }
+  .rs-cols span:last-child { text-align: center; }
+  .rs-block { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 20px; padding-top: 0; border-bottom: 1px solid var(--rs-rule); }
+  .rs-when { grid-column: 1; align-self: start; margin-top: 22px; padding: 0; background: none; }
+  .rs-when::before { display: none; }
+  .rs-step { grid-column: 2; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 20px; padding: 20px 0; }
+  .rs-step .rs-tick { grid-row: 1 / span 2; width: 44px; height: 44px; margin-top: -12px; }
+  .rs-step__copy { grid-column: 1; max-width: 52ch; }
+
+  .rs-label { margin-top: 44px; font-size: 0.84rem; }
+  .rs-list { columns: 2; column-gap: 44px; }
+  .rs-item { grid-template-columns: 38px minmax(0, 1fr); padding: 13px 0; break-inside: avoid; }
+  .rs-item .rs-tick { width: 38px; height: 38px; margin-top: -8px; }
+
+  .rs-stamp { margin: 6px 10px -26px auto; }
+  .rs-stamp__ink { padding: 16px 26px 13px; font-size: 2.2rem; border-width: 4px; }
+  .rs-stamp__ink::before { inset: 5px; }
+
+  .rs-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; margin-top: 30px; padding-top: 26px; }
+  .rs-foot__note { max-width: 44ch; }
+}
