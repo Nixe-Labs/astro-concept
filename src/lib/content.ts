@@ -207,7 +207,9 @@ export const book = {
 
 export const follow = { title: "Follow", sub: "Stay updated with our latest events and captured memories." } as const;
 
-export const legal = {
+export interface LegalDoc { title: string; blocks: { heading?: string; body: string[]; list?: string[] }[] }
+
+export const legal: { privacy: LegalDoc; terms: LegalDoc } = {
   privacy: {
   "title": "Privacy Policy",
   "blocks": [
@@ -228,12 +230,25 @@ export const legal = {
       "heading": "2. Personal information we collect",
       "body": [
         "We may collect personal information including, but not limited to:"
+      ],
+      "list": [
+        "Photographs and video images captured at events",
+        "Names, email addresses, or phone numbers provided for photo sharing or enquiries",
+        "Event information such as event date, venue, and photo templates",
+        "Website information including IP address, browser type, and usage data collected through cookies or analytics tools"
       ]
     },
     {
       "heading": "3. How we collect personal information",
       "body": [
         "We collect personal information when:"
+      ],
+      "list": [
+        "You interact with or use our robot photo booth at an event",
+        "You scan a QR code or access a digital photo gallery",
+        "You provide contact details for photo delivery or enquiries",
+        "You contact us via our website, email, phone, or in person",
+        "You visit or interact with our website"
       ]
     },
     {
@@ -246,6 +261,12 @@ export const legal = {
       "body": [
         "By using our robot photo booth, accessing photo galleries, or providing personal information, you consent to the collection, use, and disclosure of your personal information in accordance with this Privacy Policy.",
         "Consent may be obtained through:"
+      ],
+      "list": [
+        "On-screen prompts displayed on the photo booth",
+        "Signage displayed at events",
+        "Verbal explanation by staff",
+        "Written or digital consent forms where applicable"
       ]
     },
     {
@@ -257,12 +278,25 @@ export const legal = {
       "heading": "5. How we use personal information",
       "body": [
         "We may use personal information to:"
+      ],
+      "list": [
+        "Capture, print, and deliver event photos",
+        "Provide digital galleries, QR access, and sharing features",
+        "Communicate with clients or participants where requested",
+        "Administer, operate, and improve our services",
+        "Use images for promotional or marketing purposes"
       ]
     },
     {
       "heading": "6. Disclosure of personal information",
       "body": [
         "We may share personal information with:"
+      ],
+      "list": [
+        "Event organisers or venues where this is necessary to deliver our services",
+        "Some service providers we use may operate or store data outside Australia",
+        "Service providers who support our business operations, including providers of photo booth software, cloud hosting, website services, printing, payment processing, and email or communications systems",
+        "Government bodies, courts, or law enforcement agencies where disclosure is required or permitted by law"
       ]
     },
     {
@@ -288,6 +322,10 @@ export const legal = {
       "heading": "10. Correction and deletion",
       "body": [
         "You may request:"
+      ],
+      "list": [
+        "Correction of inaccurate or outdated information",
+        "Deletion of images or personal data"
       ]
     },
     {
@@ -324,6 +362,11 @@ export const legal = {
       "body": [
         "Astro Robot Photobooths provides robot photo booth hire services for events including, but not limited to, weddings, private parties, corporate events, brand activations, and public venues.",
         "Our Services may include:"
+      ],
+      "list": [
+        "Hire of the robot photo booth and associated equipment",
+        "Setup and pack-down of equipment",
+        "On-site attendant (where included in the selected package)"
       ]
     },
     {
@@ -349,6 +392,11 @@ export const legal = {
       "heading": "Cancellation and refunds",
       "body": [
         "If a client needs to cancel a booking, written notice must be provided."
+      ],
+      "list": [
+        "Deposits are non-refundable",
+        "If cancellation occurs more than 14 days before the event date, any remaining balance paid may be refunded",
+        "If cancellation occurs within 14 days of the event date, no refunds will be issued"
       ]
     },
     {
@@ -367,6 +415,11 @@ export const legal = {
       "heading": "Liability",
       "body": [
         "To the maximum extent permitted by law, Astro Robot Photobooths is not liable for:"
+      ],
+      "list": [
+        "Loss or damage to personal property left in or around the photo booth",
+        "Injury arising from misuse of the photo booth or failure to follow instructions",
+        "Issues caused by factors beyond our reasonable control"
       ]
     },
     {
@@ -378,6 +431,11 @@ export const legal = {
       "heading": "Indemnification",
       "body": [
         "You agree to indemnify and hold harmless Astro Robot Photobooths, its employees, contractors, and agents from any claims, damages, losses, or expenses arising from:"
+      ],
+      "list": [
+        "Your use of the Services",
+        "Breach of these Terms",
+        "Damage caused by guests, venue staff, or third parties under your control"
       ]
     },
     {
