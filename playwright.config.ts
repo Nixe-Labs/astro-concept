@@ -6,6 +6,9 @@ const base = process.env.E2E_BASE ?? "http://127.0.0.1:3200";
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // scene specs drive the dev-only lab routes (/lab/*), so they run under `next dev` (E2E_BASE); the static export
+  // runs the whole-site specs
+  testIgnore: process.env.E2E_BASE ? undefined : /(intro|hero|floor|overheard|print|occasions|reviews|reels|run|ticket)\.spec\.ts$/,
   timeout: 60_000,
   fullyParallel: true,
   reporter: [["list"]],
