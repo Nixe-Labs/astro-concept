@@ -146,7 +146,7 @@ html[data-tier="calm"] .rv-hint i { display: none; }
 /* ---------- wide: the title on the left, the table on the right (below 1200 the two-line title can't share a row
    with the pile, so tablets keep the phone's stacked layout) ---------- */
 @media (min-width: 1200px) {
-  .rv__wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(48px, 7vw, 140px); }
+  .rv__wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(48px, 7vw, 112px); }
   .rv__title { font-size: min(var(--t-h2), 5vw); } /* "CUSTOMERS say" stays one line in its column */
   .rv-stack { margin: 0 clamp(0px, 4vw, 72px) 0 0; }
   .rv-pile { --w: clamp(300px, 25vw, 380px); }

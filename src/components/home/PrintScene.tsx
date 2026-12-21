@@ -106,6 +106,7 @@ export default function PrintScene({
   const capture = useCallback(async (tapped = false) => {
     if (busyRef.current || counting.current) return; // a job still waiting for the printer may be captured again
     if (isCalm()) {
+      if (!tapped) return; // calm waits for the visitor: no capture of its own
       // no countdown or passes: a soft flash, the shots on the screen and a fresh "Printed" line answer the tap
       setStatus("");
       setShot((s) => s + 1);

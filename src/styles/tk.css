@@ -34,7 +34,7 @@
 
 /* ---------- The ticket: a body and a stub, notched at the perforation between them ---------- */
 /* the stub's row is a flexible track so it can close (0fr) once the stub has torn off and fallen */
-.tk-ticket { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); isolation: isolate; }
+.tk-ticket { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; isolation: isolate; }
 .tk-ticket[data-torn] { grid-template-rows: auto minmax(0, 0fr); transition: grid-template-rows 0.7s var(--ease-inout); }
 .tk-ticket[data-type="corporate"] { --tk-c: #3d8bff; }
 .tk-ticket[data-type="wedding"] { --tk-c: var(--champagne); }
