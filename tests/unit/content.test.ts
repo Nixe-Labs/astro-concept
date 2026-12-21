@@ -37,7 +37,7 @@ test("legal pages carry their full text", () => {
 });
 
 test("drop 1 publishes the Weddings page only", () => {
-  assert.deepEqual(c.occasions.filter((o) => o.live).map((o) => o.slug), []); // Weddings goes live with its page
+  assert.deepEqual(c.occasions.filter((o) => o.live).map((o) => o.slug), ["weddings"]);
 });
 
 test("legal pages keep their bulleted lists", () => {

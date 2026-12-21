@@ -34,8 +34,8 @@ const photoOf = (r: Review) => reviewPhotos[reviews.findIndex((x) => x.name === 
  * Reused on occasion pages with their own reviews, id and title.
  */
 export default function ReviewStack({
-  reviews: list = reviews, id = "reviews", title = reviewsTitle,
-}: { reviews?: Review[]; id?: string; title?: string }) {
+  reviews: list = reviews, id = "reviews", title = reviewsTitle, label = "CUE 06 · After party",
+}: { reviews?: Review[]; id?: string; title?: string; label?: string }) {
   const n = list.length;
   const [top, setTop] = useState(0);
   const [flip, setFlip] = useState<number | null>(null);
@@ -175,7 +175,7 @@ export default function ReviewStack({
     <section id={id} className="u-section rv" data-cue="amber" aria-labelledby={`${id}-title`}>
       <div className="u-wrap rv__wrap">
         <header className="rv__head">
-          <p className="t-label rv__label">CUE 06 · After party</p>
+          <p className="t-label rv__label">{label}</p>
           <RackTitle id={`${id}-title`} className="rv__title t-display" lines={lines} />
           <GoogleBadge className="rv__badge" />
         </header>

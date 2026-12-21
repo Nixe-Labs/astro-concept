@@ -35,7 +35,8 @@ function Callout({ n, at = "above" }: { n: 0 | 1 | 2; at?: "above" | "below" }) 
  */
 export default function PrintScene({
   preset = "wedding", defaultNames = "Sam & Priya", defaultDate = "08.08.26", id = "print",
-}: { preset?: Preset; defaultNames?: string; defaultDate?: string; id?: string }) {
+  label = "CUE 04 · THE PRINT", noun = "event",
+}: { preset?: Preset; defaultNames?: string; defaultDate?: string; id?: string; label?: string; noun?: string }) {
   const uid = useId();
   const calm = useTier() === "calm";
   const [names, setNames] = useState(defaultNames);
@@ -188,9 +189,9 @@ export default function PrintScene({
     <section id={id} className="u-section pr" data-cue="darkroom" aria-labelledby={`${uid}t`}>
       <div className="pr__wrap u-wrap">
         <div className="pr__copy">
-          <p className="t-label pr__cue">CUE 04 · THE PRINT</p>
+          <p className="t-label pr__cue">{label}</p>
           <RackTitle as="h2" id={`${uid}t`} className="t-display pr__title"
-            lines={["Made for", <span key="e">your <em className="t-serif">event</em></span>]} />
+            lines={["Made for", <span key="e">your <em className="t-serif">{noun}</em></span>]} />
 
           <div className={`pr-make${invite ? " is-invite" : ""}`} role="group" aria-labelledby={`${uid}m`} onBlur={onBlur}>
             <p className="pr-make__label t-label" id={`${uid}m`}>Make it yours</p>
