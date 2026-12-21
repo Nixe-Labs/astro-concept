@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, isFinePointer } from "@/lib/motion";
@@ -29,6 +29,20 @@ export default function SmoothScroll() {
       setLenis(null);
     };
   }, [tier]);
+
+  // a page change lands at the top (unless on an anchor or by Back/Forward) before the iris captures the new page;
+  // instantly, since a smooth scroll loses to the transition. Touch has no Lenis, so the window does it.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (location.hash || popped) return;
+    const l = getLenis();
+    if (l) l.scrollTo(0, { immediate: true });
+    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
   // a new page starts at the top (unless it was opened on an anchor), and scenes re-measure
   useEffect(() => {
