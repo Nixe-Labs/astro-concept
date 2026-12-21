@@ -35,3 +35,7 @@ test("legal pages carry their full text", () => {
   assert.equal(c.legal.privacy.blocks.length, 16);
   assert.equal(c.legal.terms.blocks.length, 14);
 });
+
+test("drop 1 publishes the Weddings page only", () => {
+  assert.deepEqual(c.occasions.filter((o) => o.live).map((o) => o.slug), ["weddings"]);
+});
