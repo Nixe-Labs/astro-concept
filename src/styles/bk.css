@@ -1,0 +1,54 @@
+/* Book: lights down for the enquiry form. Prefix bk-. */
+
+.bk { padding: clamp(100px, 13vw, 190px) 0 clamp(80px, 10vw, 140px); }
+.bk__wrap { display: grid; gap: 56px; }
+.bk__title { font-size: clamp(2.5rem, 4.6vw, 5rem); margin-top: 18px; max-width: 8em; } /* "unforgettable?" must fit its column */
+.bk__sub { margin-top: 24px; max-width: 26em; }
+.bk-reach { display: grid; gap: 8px; margin-top: 40px; color: var(--fg-2); }
+.bk-reach .t-label { margin-bottom: 6px; }
+.bk-reach a { width: fit-content; transition: color 0.3s; }
+.bk-reach a:hover { color: var(--fg); }
+@media (min-width: 1000px) {
+  .bk__wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(48px, 7vw, 120px); align-items: start; }
+  .bk__head { position: sticky; top: calc(var(--nav-h) + 32px); }
+}
+
+.bk-form { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+.bk-field { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; }
+.bk-field--email, .bk-field--date, .bk-field--eventType, .bk-field--budget, .bk-field--message { grid-column: 1 / -1; }
+@media (min-width: 600px) { .bk-field--email { grid-column: auto; } .bk-field--phone { grid-column: auto; } }
+@media (max-width: 599px) { .bk-field--phone { grid-column: 1 / -1; } }
+.bk-label { font: 600 var(--t-label)/1.2 var(--f-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-3); padding: 0; }
+.bk-req { color: var(--fg-2); font-weight: 600; }
+.bk-in {
+  width: 100%; min-height: 48px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0;
+  background: transparent; color: var(--fg); font-size: 1.1rem; outline: none; transition: border-color 0.3s;
+}
+.bk-in:focus { border-color: var(--fg); }
+.bk-in[aria-invalid="true"] { border-color: #ff6b5e; }
+.bk-in--area { resize: vertical; min-height: 96px; line-height: 1.5; }
+.bk-in::placeholder { color: var(--fg-3); }
+.bk-in--date { color-scheme: dark; }
+.bk-field--date[data-empty] .bk-in--date { color: var(--fg-3); }
+.bk-err { min-height: 1em; font-size: 0.8rem; color: #ff8a80; }
+.bk-err:empty { min-height: 0; }
+.bk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-chip { position: relative; }
+.bk-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.bk-chip span {
+  display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2);
+  font-size: 0.92rem; transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.bk-chip:hover span { border-color: var(--fg-2); }
+.bk-chip input:checked + span { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.bk-chip input:focus-visible + span { outline: 2px solid var(--electric); outline-offset: 2px; }
+.bk-field[aria-invalid="true"] .bk-chip span { border-color: #ff6b5e; }
+.bk-send { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 6px; }
+.bk-send__note { font-size: 0.8rem; color: var(--fg-3); }
+
+.bk-sent { display: grid; gap: 22px; justify-items: start; animation: bk-in 0.9s var(--ease-out) both; }
+@keyframes bk-in { from { opacity: 0; transform: translateY(16px); } }
+.bk-sent__title { font-size: var(--t-h2); outline: none; }
+.bk-sent__meta { display: flex; flex-wrap: wrap; gap: 28px; }
+.bk-sent__meta dd { margin-top: 6px; font-size: 1.1rem; }
+.bk-sent__note { font-size: 0.85rem; color: var(--fg-3); }

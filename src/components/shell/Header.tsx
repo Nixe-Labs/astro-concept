@@ -6,38 +6,34 @@ import Logo from "@/components/ui/Logo";
 import SoundToggle from "@/components/ui/SoundToggle";
 import CtaButton from "@/components/ui/CtaButton";
 import SmartLink from "@/components/ui/SmartLink";
-import { occasions, site, ticker } from "@/lib/content";
+import { occasions, site } from "@/lib/content";
 import { homeAnchor, occasionHref } from "@/lib/links";
 import { lockScroll } from "@/lib/scroll";
 import { useStage } from "@/lib/stage";
 
-function Ticker({ href }: { href: string }) {
-  const item = (k: number) => (
-    <span className="sh-ticker__item" key={k} aria-hidden={k > 0}>
-      <i className="sh-ticker__dot" />
-      {ticker.text} — <u>{ticker.action}</u>
-    </span>
-  );
-  return (
-    <SmartLink className="sh-ticker" href={href} data-cursor="link">
-      <span className="u-sr">{ticker.text}. {ticker.action}.</span>
-      <span className="sh-ticker__track" aria-hidden>{[0, 1, 2, 3, 4, 5, 6, 7].map(item)}</span>
-    </SmartLink>
-  );
-}
-
-/** Ticker + nav. Hides on the way down, returns on the way up; the phone menu opens with an iris from its button. */
+/**
+ * The nav. Hides on the way down, returns on the way up, and takes the ink of whichever room it's over (html[data-nav],
+ * from the [data-theme] under it). The phone menu opens with an iris from its button.
+ */
 export default function Header() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuOpen = useStage((s) => s.menuOpen);
+  const bar = useRef<HTMLElement>(null);
   const burger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const book = homeAnchor("book", pathname);
 
   useEffect(() => {
     let last = scrollY, raf = 0;
+    const html = document.documentElement;
+    const theme = () => {
+      const h = bar.current;
+      const under = document.elementsFromPoint(innerWidth / 2, (h?.offsetHeight ?? 60) / 2)
+        .find((el) => !h?.contains(el) && el.closest("[data-theme]"));
+      html.dataset.nav = under?.closest<HTMLElement>("[data-theme]")?.dataset.theme ?? "dark";
+    };
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -45,11 +41,19 @@ export default function Header() {
         setScrolled(y > 24);
         if (Math.abs(y - last) > 4) setHidden(y > 180 && y > last);
         last = y;
+        theme();
       });
     };
     addEventListener("scroll", onScroll, { passive: true });
-    return () => removeEventListener("scroll", onScroll);
-  }, []);
+    addEventListener("resize", onScroll, { passive: true });
+    const t = setTimeout(theme, 60); // after the new page has painted
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   const setMenu = (open: boolean) => {
     if (open && burger.current && menu.current) {
@@ -78,13 +82,13 @@ export default function Header() {
 
   const links = [
     { label: "How it works", href: homeAnchor("how", pathname) },
+    { label: "Moments", href: homeAnchor("moments", pathname) },
     { label: "Reviews", href: homeAnchor("reviews", pathname) },
   ];
 
   return (
     <>
-      <header className={`sh-header${hidden && !menuOpen ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}`}>
-        <Ticker href={book} />
+      <header ref={bar} className={`sh-header${hidden && !menuOpen ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}`}>
         <nav className="sh-nav" aria-label="Main">
           <Link href="/" className="sh-nav__logo" aria-label={`${site.name} home`} data-cursor="link">
             <Logo blink />
@@ -95,7 +99,6 @@ export default function Header() {
               <div className="sh-drop__panel">
                 {occasions.map((o) => (
                   <Link key={o.slug} href={occasionHref(o)} className="sh-drop__item" data-cursor="link">
-                    <span className="sh-drop__n">{o.n}</span>
                     <span className="sh-drop__t">{o.title}</span>
                     <span className="sh-drop__s">{o.live ? "View" : "Book"}</span>
                   </Link>
@@ -117,26 +120,23 @@ export default function Header() {
         </nav>
       </header>
 
-      <div ref={menu} id="sh-menu" className={`sh-menu${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen} inert={!menuOpen}>
+      <div ref={menu} id="sh-menu" className={`sh-menu${menuOpen ? " is-open" : ""}`} data-theme="dark" aria-hidden={!menuOpen} inert={!menuOpen}>
+        <p className="t-label sh-menu__label">Occasions</p>
         <ul className="sh-menu__list">
           {occasions.map((o, i) => (
             <li key={o.slug} className="sh-menu__item" style={{ "--i": i } as CSSProperties}>
-              <Link href={occasionHref(o)} className="sh-menu__link" onClick={() => setMenu(false)}>
-                <span className="sh-menu__n">{o.n}</span>
-                <span className="sh-menu__t t-display">{o.title}</span>
-              </Link>
-            </li>
-          ))}
-          {links.map((l, i) => (
-            <li key={l.label} className="sh-menu__item" style={{ "--i": occasions.length + i } as CSSProperties}>
-              <SmartLink href={l.href} className="sh-menu__link" onClick={() => setMenu(false)}>
-                <span className="sh-menu__n">·</span>
-                <span className="sh-menu__t t-display">{l.label}</span>
-              </SmartLink>
+              <Link href={occasionHref(o)} className="sh-menu__link t-display" onClick={() => setMenu(false)}>{o.title}</Link>
             </li>
           ))}
         </ul>
-        <div className="sh-menu__item sh-menu__cta" style={{ "--i": occasions.length + 2 } as CSSProperties}>
+        <ul className="sh-menu__more">
+          {links.map((l, i) => (
+            <li key={l.label} className="sh-menu__item" style={{ "--i": occasions.length + i } as CSSProperties}>
+              <SmartLink href={l.href} onClick={() => setMenu(false)}>{l.label}</SmartLink>
+            </li>
+          ))}
+        </ul>
+        <div className="sh-menu__item sh-menu__cta" style={{ "--i": occasions.length + links.length } as CSSProperties}>
           <CtaButton href={book} onClick={() => setMenu(false)}>Book your event</CtaButton>
         </div>
         <div className="sh-menu__foot">

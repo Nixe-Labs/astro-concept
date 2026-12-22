@@ -1,0 +1,104 @@
+/* The stage: Astro's white studio held behind the hero and the story, and the prints that rain into a pile. Prefix st-. */
+
+.st { position: relative; z-index: var(--z-content); }
+.st-canvas { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+/* the opening starts with the studio lights off */
+html[data-intro="1"] .st-canvas { background: #050505; }
+.st-canvas__gl { position: absolute !important; inset: 0; opacity: 0; transition: opacity 0.8s var(--ease-soft); }
+html:has(.st[data-mode="3d"]) .st-canvas__gl { opacity: 1; }
+.st-canvas canvas[data-cursor] { cursor: pointer; }
+.st-canvas__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* the content scrolls over the held canvas */
+.st-content { position: relative; margin-top: -100lvh; }
+
+/* ---------- Hero ---------- */
+/* the copy lets taps through to Astro behind it (a tap takes your picture); only the copy itself and controls catch them */
+.st-content { pointer-events: none; }
+.st-hero__wrap > *, .st-hero__foot > *, .st-beat__card { pointer-events: auto; }
+.st-hero {
+  position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(var(--nav-h) + 20px) 0 calc(28px + env(safe-area-inset-bottom));
+}
+.st-hero__wrap { display: flex; flex-direction: column; align-items: flex-start; }
+.st-hero__kicker { margin-bottom: 22px; }
+.st-hero__title { font-size: var(--t-hero); max-width: 9.5em; }
+.st-hero__title em { padding-right: 0.06em; }
+.st-hero__sub { margin-top: clamp(18px, 2.4vw, 30px); max-width: 27em; }
+.st-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(24px, 3vw, 36px); }
+.st-hero__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(36px, 6vh, 64px); }
+.st-hero__scroll { display: none; align-items: center; gap: 12px; }
+.st-hero__scroll i { position: relative; width: 44px; height: 1px; overflow: hidden; background: var(--line-2); }
+.st-hero__scroll i::after { content: ""; position: absolute; inset: 0; background: var(--fg); animation: st-scroll 2.2s var(--ease-inout) infinite; }
+@keyframes st-scroll { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (min-width: 900px) {
+  .st-hero { justify-content: center; padding-bottom: 0; }
+  .st-hero__wrap { margin-top: auto; }
+  .st-hero__foot { padding-bottom: 32px; }
+  .st-hero__scroll { display: inline-flex; }
+}
+/* phones: Astro stands in the top half; the copy sits under it, over a scrim held on the canvas (one, so no seams) */
+@media (max-width: 899px) {
+  .st-canvas::after {
+    content: ""; position: absolute; inset: 46% 0 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgb(242 240 235 / 0), rgb(242 240 235 / 0.86) 40%, var(--bone));
+  }
+  .st-hero__kicker { display: none; }
+  .st-hero__title { font-size: clamp(2.5rem, 11.4vw, 3.4rem); }
+  .st-hero__sub { margin-top: 14px; font-size: 0.98rem; }
+  .st-hero__ctas { width: 100%; flex-wrap: nowrap; margin-top: 20px; }
+  .st-hero__ctas .ui-cta { flex: 1 1 0; --pad-x: 10px; gap: 10px; }
+  .st-hero__foot { margin-top: 18px; }
+}
+
+/* the hero's copy waits for the opening, then rises (RackTitle does the headline) */
+.st-fade { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease-soft), transform 1.1s var(--ease-out); }
+.st-hero.is-in .st-fade { opacity: 1; transform: none; }
+.st-hero.is-in .st-hero__sub { transition-delay: 0.35s; }
+.st-hero.is-in .st-hero__ctas { transition-delay: 0.45s; }
+.st-hero.is-in .st-hero__foot { transition-delay: 0.6s; }
+html:not(.js) .st-fade { opacity: 1; transform: none; }
+html[data-tier="calm"] .st-fade { transform: none; }
+
+/* ---------- Story: four beats over the held canvas ---------- */
+.st-beat { position: relative; min-height: 100lvh; display: flex; align-items: center; }
+.st-beat__wrap { width: min(100% - 2 * var(--gutter), var(--max)); }
+.st-beat__card { max-width: 30rem; }
+.st-beat__n { margin-bottom: 18px; }
+.st-beat__t { font-size: var(--t-h1); }
+.st-beat__copy { margin-top: 20px; max-width: 26em; }
+.st-beat__card > * { opacity: 0; transform: translateY(40px); transition: opacity 0.5s var(--ease-soft), transform 0.9s var(--ease-spring); }
+.st-beat.is-in .st-beat__card > * { opacity: 1; transform: none; }
+.st-beat.is-in .st-beat__t { transition-delay: 0.06s; }
+.st-beat.is-in .st-beat__copy { transition-delay: 0.14s; }
+html[data-tier="calm"] .st-beat__card > * { transform: none; }
+@media (max-width: 899px) {
+  .st-beat { align-items: flex-end; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .st-beat__t { font-size: clamp(2.6rem, 12vw, 3.6rem); }
+}
+
+/* ---------- The rain: a dozen prints tumble down and land in a pile ---------- */
+.st-rain { position: relative; height: 260lvh; }
+.st-rain__pin {
+  position: sticky; top: 0; height: 100lvh; display: flex; flex-direction: column; overflow: hidden; pointer-events: none;
+  padding: calc(var(--nav-h) + 2vh) 0 3vh;
+}
+/* a still Astro can't step out of the way (the live one's camera looks down at the floor): the rain covers it */
+.st[data-mode="still"] .st-rain__pin { background: var(--bone); }
+.st-rain__head { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.st-rain__t { font-size: var(--t-h1); }
+.st-rain__pile { position: relative; flex: 1; width: min(92vw, 1100px); margin: 1vh auto 0; }
+/* the figure only places the print (centred on its spot); the paper inside it falls and holds the tilt */
+.st-rain__print { position: absolute; width: var(--w); translate: -50% -50%; }
+.st-rain__pile { --w: clamp(128px, min(16vw, 36vh), 280px); }
+.st-rain__paper {
+  padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) calc(var(--w) * 0.17); background: #fbfaf7;
+  transform: rotate(var(--r)); will-change: transform;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 22px 44px -14px rgb(40 30 20 / 0.38);
+}
+.st-rain__paper img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+@media (max-width: 899px) {
+  .st-rain__pile { --w: 33vw; }
+  .st-rain__t { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+}
+html[data-tier="calm"] .st-rain { height: auto; }
+html[data-tier="calm"] .st-rain__pin { position: static; height: 100lvh; }

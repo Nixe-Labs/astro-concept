@@ -1,0 +1,29 @@
+/* Getting started and everything included. Prefix gs-. */
+
+.gs { padding: clamp(80px, 11vw, 160px) 0; }
+.gs-list { list-style: none; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.gs-step { display: grid; grid-template-columns: 4.2rem 1fr; gap: 6px 18px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.gs-step__n { grid-row: span 2; font-size: 2.6rem; line-height: 0.9; color: var(--fg-3); }
+.gs-step__t { font: 700 1.05rem/1.2 var(--f-body); }
+.gs-step__copy { color: var(--fg-2); max-width: 30em; }
+@media (min-width: 900px) {
+  .gs-list { grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 0; gap: 32px; }
+  .gs-step { grid-template-columns: 1fr; align-content: start; gap: 14px; padding: 28px 0 0; border-bottom: 0; border-top: 1px solid var(--line-2); }
+  .gs-step__n { grid-row: auto; font-size: clamp(4rem, 6.6vw, 6.4rem); margin-bottom: 18px; }
+}
+
+.gs--inc { padding-top: 0; }
+.gs-inc { display: grid; gap: 40px; }
+.gs-inc__head { margin-bottom: 0; }
+.gs-inc__note { margin-top: 22px; max-width: 24em; }
+.gs-inc__list { list-style: none; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.gs-inc__item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.gs-inc__tick { flex: none; width: 18px; height: 18px; margin-top: 3px; fill: none; stroke: var(--electric); stroke-width: 2; }
+.gs-inc__tick path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.6s var(--ease-out); transition-delay: calc(var(--k) * 0.06s); }
+.gs-inc__list[data-in] .gs-inc__tick path { stroke-dashoffset: 0; }
+html:not(.js) .gs-inc__tick path, html[data-tier="calm"] .gs-inc__tick path { stroke-dashoffset: 0; transition: none; }
+@media (min-width: 900px) {
+  .gs-inc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+  .gs-inc__head { position: sticky; top: calc(var(--nav-h) + 24px); }
+  .gs-inc__list { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+}

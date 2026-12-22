@@ -1,196 +1,45 @@
-/* Scene 8, On the night: their reels on a strip of 35 mm film (prefix fs-), and the shared Lightbox (prefix fs-lb-). */
+/* The shared Lightbox (prefix fs-lb-): any gallery opens its frames full screen. */
 
-.fs {
-  --fs-print: rgb(255 180 107 / 0.74); /* edge print: amber, as on a processed roll */
-  --fs-base: #0d0a07; /* film base: near-black with a faint amber tint */
-  --fs-fw: min(64vw, 300px, calc((100svh - 280px) * 0.5625)); /* a frame: one 9:16 reel */
-  --fs-gap: clamp(10px, 3vw, 16px); /* film between frames */
-  --fs-cell: calc(var(--fs-fw) + var(--fs-gap));
-  --fs-pitch: calc(var(--fs-cell) / 6); /* six sprocket holes per frame, top and bottom */
-  --fs-edge: 18px; /* outer margin: the edge print */
-  --fs-perf: 20px; /* sprocket row */
-  --fs-inner: 9px; /* holes to picture */
-  --fs-lead: calc(50vw - var(--fs-cell) / 2); /* leader: phones snap frames to the middle, the first one too */
-  padding-block: clamp(96px, 22vw, 180px) clamp(64px, 12vw, 120px);
-  overflow-x: clip; /* the backlight is wider than a phone */
-}
-
-/* ---------- head ---------- */
-.fs__head { display: grid; gap: 22px; margin-bottom: clamp(40px, 10vw, 72px); }
-.fs__cue { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--fs-print); }
-.fs__cue::before { /* the cue light, in the room's colour */
-  --c: color-mix(in oklab, var(--cue-a) 70%, var(--ice));
-  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c);
-}
-.fs__title { font-size: clamp(2.5rem, 12.4vw, 5.8rem); }
-.fs__title em { font-size: 1.16em; line-height: 0.8; padding-right: 0.04em; color: color-mix(in oklab, var(--cue-a) 30%, var(--ice)); }
-.fs__follow { justify-self: start; }
-.fs .fs__follow { min-height: 44px; } /* a full tap target (the small CTA is 42px) */
-.fs__follow .ui-cta__label { display: inline-flex; align-items: center; gap: 10px; }
-
-/* ---------- the film ---------- */
-.fs__gate { position: relative; isolation: isolate; translate: 0 0; transition: translate 1.9s var(--ease-out); }
-html.js:not([data-tier="calm"]) .fs:not([data-in]) .fs__gate { translate: 34vw 0; } /* the film feeds in once, its lamp with it */
-.fs__gate::before { /* a lamp behind the gate: only the sprocket holes let it through, brightest in the middle */
-  content: ""; position: absolute; z-index: -1; inset: 3px 0; pointer-events: none; /* inset: never peeks past the film's edge */
-  background: radial-gradient(48% 320% at 50% 50%, rgb(240 251 255), color-mix(in oklab, var(--cue-a) 85%, white) 26%, color-mix(in oklab, var(--cue-a) 60%, transparent) 54%, transparent 100%);
-}
-.fs__gate::after { /* and spills a little round the film */
-  content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: min(140vw, 1500px); height: 150%;
-  translate: -50% -50%; pointer-events: none; opacity: 0.32;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--cue-a) 60%, transparent), transparent);
-}
-.fs__reel {
-  position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-  scrollbar-width: none; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-}
-.fs__reel::-webkit-scrollbar { display: none; }
-.fs__reel img { -webkit-user-drag: none; }
-
-.fs__film {
-  position: relative; display: flex; width: max-content; margin: 0; padding: 0 var(--fs-lead); list-style: none;
-  transform: skewX(var(--skew, 0deg)); /* the film leans with its speed (desktop drag) */
-}
-
-/* The film base, cut through by two rows of sprocket holes (a mask, so the lamp really shines through them). */
-.fs__film::before {
-  --hole: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20' preserveAspectRatio='none'><rect x='10' y='2' width='24' height='16' rx='3.6'/></svg>");
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: /* light leaks fog the head and tail of the roll; the base is darkest in the middle */
-    radial-gradient(closest-side, rgb(255 92 28 / 0.34), rgb(255 120 40 / 0.08) 50%, transparent) left -150px center / 280px 150% no-repeat,
-    radial-gradient(closest-side, rgb(255 92 28 / 0.28), transparent) right -150px center / 280px 150% no-repeat,
-    linear-gradient(180deg, rgb(255 180 107 / 0.045), transparent 10%, transparent 90%, rgb(255 180 107 / 0.045)),
-    linear-gradient(180deg, #110d09, var(--fs-base) 16%, #070605 50%, var(--fs-base) 84%, #110d09);
-  -webkit-mask:
-    var(--hole) left var(--fs-lead) top var(--fs-edge) / var(--fs-pitch) var(--fs-perf) repeat-x,
-    var(--hole) left var(--fs-lead) bottom var(--fs-edge) / var(--fs-pitch) var(--fs-perf) repeat-x,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    var(--hole) left var(--fs-lead) top var(--fs-edge) / var(--fs-pitch) var(--fs-perf) repeat-x,
-    var(--hole) left var(--fs-lead) bottom var(--fs-edge) / var(--fs-pitch) var(--fs-perf) repeat-x,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
-.fs-frame { position: relative; flex: none; width: var(--fs-cell); padding-block: calc(var(--fs-edge) + var(--fs-perf) + var(--fs-inner)); }
-.fs-frame__edge, .fs-frame__num {
-  position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 10px; height: var(--fs-edge); margin: 0;
-  padding-inline: calc(var(--fs-gap) / 2 + 6px); font: 500 0.54rem/1 var(--f-mono); letter-spacing: 0.16em;
-  color: var(--fs-print); white-space: nowrap; overflow: hidden;
-}
-.fs-frame__edge { top: 0; }
-.fs-frame__num { bottom: 0; justify-content: space-between; }
-.fs-frame__num b { font-weight: 600; font-size: 1.12em; letter-spacing: 0.08em; transition: color 0.5s, text-shadow 0.5s; }
-.fs-frame.is-gate .fs-frame__num b { color: #ffd9b0; text-shadow: 0 0 10px rgb(255 180 107 / 0.9); } /* the frame in the gate */
-.fs-frame__dx { /* the DX barcode along the edge */
-  flex: none; width: 52px; height: 6px; opacity: 0.78;
-  background: repeating-linear-gradient(90deg, var(--fs-print) 0 2px, transparent 2px 4px, var(--fs-print) 4px 7px, transparent 7px 9px, var(--fs-print) 9px 10px, transparent 10px 13px);
-}
-.fs-frame:nth-child(even) .fs-frame__dx { transform: scaleX(-1); }
-
-.fs-frame__img {
-  position: relative; width: var(--fs-fw); aspect-ratio: 9 / 16; margin-inline: auto; border-radius: 3px; overflow: hidden;
-  background: #050403; box-shadow: 0 0 0 1px rgb(255 180 107 / 0.16), 0 0 0 calc(var(--fs-gap) / 2) rgb(0 0 0 / 0.35);
-}
-.fs-frame__vid { position: absolute; inset: 0; }
-.fs-frame .ui-video__play { display: none; } /* the whole frame is the play button: it opens the lightbox */
-.fs-frame__shade, .fs-frame__dev { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-/* in the gate (nearest the middle) the frame is fully lit; phones dim its neighbours, desktop the ones beyond them */
-.fs-frame__shade { background: #000; opacity: calc(min(var(--d), 1) * 0.46); transition: opacity 0.7s var(--ease-soft); }
-.fs-frame__dev { background: var(--fs-base); opacity: 0; transition: opacity 1.3s var(--ease-soft) calc(0.5s + var(--i) * 0.11s); }
-html.js .fs:not([data-in]) .fs-frame__dev { opacity: 1; } /* each frame develops as the film feeds in */
-.fs-frame__time {
-  position: absolute; left: 10px; bottom: 9px; z-index: 3; display: flex; align-items: center; gap: 6px;
-  font-size: 0.64rem; color: rgb(255 255 255 / 0.86); text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); pointer-events: none;
-}
-.fs-frame__hit { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; border-radius: inherit; }
-.fs-frame__hit:focus-visible { outline-offset: -5px; }
-@media (hover: hover) {
-  .fs-frame__img:hover .fs-frame__shade { opacity: 0; transition-duration: 0.35s; }
-}
-
-/* the screen edges: the film runs on into the dark */
-.fs__fade { position: absolute; top: 0; bottom: 0; z-index: 1; width: clamp(28px, 9vw, 150px); pointer-events: none; }
-.fs__fade--l { left: 0; background: linear-gradient(90deg, rgb(5 6 8 / 0.92), transparent); }
-.fs__fade--r { right: 0; background: linear-gradient(270deg, rgb(5 6 8 / 0.92), transparent); }
-
-/* ---------- foot ---------- */
-.fs__foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; color: var(--ice-3); }
-.fs__count { flex: none; color: var(--fs-print); }
-.fs__hint-fine { display: none; }
-html[data-pointer="fine"] .fs__hint-fine { display: inline; }
-html[data-pointer="fine"] .fs__hint-touch { display: none; }
-
-/* ---------- phones flick it natively; a touch screen settles each frame in the gate ---------- */
-@media (pointer: coarse) {
-  .fs__reel { scroll-snap-type: x mandatory; }
-  .fs-frame { scroll-snap-align: center; }
-}
-
-@media (min-width: 900px) {
-  .fs {
-    --fs-edge: 22px;
-    --fs-perf: 24px;
-    --fs-inner: 12px;
-    --fs-lead: calc(max(var(--gutter), (100vw - var(--max)) / 2) - var(--fs-gap) / 2); /* frame 1 lines up with the title */
-  }
-  .fs__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .fs__follow { justify-self: end; margin-bottom: 0.6em; }
-  .fs-frame__shade { opacity: calc(clamp(0, var(--d) - 1, 1) * 0.46); }
-  .fs-frame__edge, .fs-frame__num, .fs-frame__time { font-size: 0.6rem; }
-  .fs__reel { scroll-padding-inline: var(--fs-lead); }
-  @media (pointer: coarse) { .fs-frame { scroll-snap-align: start; } }
-}
-
-html[data-tier="calm"] .fs__gate { transition: none; }
-html[data-tier="calm"] .fs-frame__dev { display: none; }
-
-/* ================= Lightbox (shared: the film strip and the occasion galleries) ================= */
 .fs-lb {
   --fs-lb-chrome: 168px; /* top bar + controls */
   position: fixed; inset: 0; z-index: var(--z-lightbox); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  color: var(--ice); outline: none; overscroll-behavior: contain;
-  background: radial-gradient(110% 70% at 50% 46%, #0c0e13, #030406 72%);
+  --line-2: rgb(242 240 235 / 0.3);
+  color: var(--bone); outline: none; overscroll-behavior: contain; background: rgb(8 8 9 / 0.97);
 }
 .fs-lb__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(10px + env(safe-area-inset-top)) var(--gutter) 8px; }
 .fs-lb__count { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin: 0; }
-.fs-lb__count b { flex: none; font: 500 var(--t-label)/1 var(--f-mono); letter-spacing: 0.2em; color: color-mix(in oklab, var(--cue-a) 55%, var(--ice)); }
+.fs-lb__count b { flex: none; font: 500 var(--t-label)/1 var(--f-mono); letter-spacing: 0.08em; color: rgb(242 240 235 / 0.68); }
 .fs-lb__count span {
   display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  font-size: var(--t-small); line-height: 1.35; color: var(--ice-2);
+  font-size: var(--t-small); line-height: 1.35; color: rgb(242 240 235 / 0.68);
 }
 
 .fs-lb__stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 6px var(--gutter); touch-action: none; }
 .fs-lb__frame { position: relative; width: min(100%, calc((100svh - var(--fs-lb-chrome)) * var(--arn))); }
-.fs-lb__glow { /* the screen lights the room with itself */
-  position: absolute; inset: 6% -8% -4%; z-index: -1; width: 116%; height: 98%; object-fit: cover; pointer-events: none;
-  filter: blur(54px) saturate(1.5); opacity: 0.5; animation: fs-lb-in 0.9s var(--ease-soft) both;
-}
+.fs-lb__glow { display: none; }
 .fs-lb__box {
-  position: relative; aspect-ratio: var(--ar); border-radius: var(--r-md); overflow: hidden; background: #000;
-  box-shadow: 0 0 0 1px rgb(215 226 234 / 0.16), 0 40px 120px rgb(0 0 0 / 0.7);
+  position: relative; aspect-ratio: var(--ar); border-radius: 4px; overflow: hidden; background: #000;
 }
 .fs-lb__box > video, .fs-lb__box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fs-lb__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 3px; background: rgb(255 255 255 / 0.16); }
 .fs-lb__bar i {
   position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0);
-  background: color-mix(in oklab, var(--cue-a) 70%, white); box-shadow: 0 0 10px var(--cue-a);
+  background: var(--bone);
 }
 .fs-lb__box.is-waiting .fs-lb__bar { animation: fs-lb-wait 1s ease-in-out infinite alternate; }
 .fs-lb__paused {
   position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 72px; height: 72px;
-  margin: -36px 0 0 -36px; border-radius: 50%; background: rgb(7 8 11 / 0.5); border: 1px solid rgb(255 255 255 / 0.4);
+  margin: -36px 0 0 -36px; border-radius: 50%; background: rgb(11 11 12 / 0.5); border: 1px solid rgb(255 255 255 / 0.4);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: none; animation: fs-lb-in 0.3s var(--ease-out) both;
 }
 
 .fs-lb__ctrl { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px var(--gutter) calc(18px + env(safe-area-inset-bottom)); }
 .fs-lb__btn {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-2);
-  background: rgb(14 16 20 / 0.6); transition: border-color 0.3s, background-color 0.3s;
+  display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--line-2);
+  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
 }
-.fs-lb__btn:hover { border-color: rgb(215 226 234 / 0.55); background: rgb(24 28 36 / 0.8); }
-.fs-lb__btn[aria-pressed="true"] { border-color: color-mix(in oklab, var(--cue-a) 60%, transparent); }
+.fs-lb__btn:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.fs-lb__btn[aria-pressed="true"] { border-color: var(--bone); }
 .fs-lb__prev svg { transform: scaleX(-1); }
 @keyframes fs-lb-in { from { opacity: 0; } }
 @keyframes fs-lb-wait { to { opacity: 0.35; } }

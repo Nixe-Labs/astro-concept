@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 // Review Focus: a link into the page lands where it points, with no opening in the way.
 
-test("a link straight to the list skips the opening and lands on the ticket", async ({ page }) => {
+test("a link straight to booking skips the opening and lands on the form", async ({ page }) => {
   await page.goto("/#book");
   await expect(page.locator("html")).not.toHaveAttribute("data-intro", "1");
   await expect(page.locator(".in")).toBeHidden();

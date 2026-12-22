@@ -16,7 +16,7 @@ interface Props {
   className?: string;
 }
 
-/** Their electric-blue CTA, refined: magnetic on a mouse, a sheen on hover. Routes use <Link>, "#x" stays an anchor. */
+/** A flat Astro-blue block: the label rolls up on hover, a light magnetic pull on a mouse. Routes use <Link>, "#x" stays an anchor. */
 export default function CtaButton({
   children, href, onClick, variant = "primary", size = "md", icon = "arrow", type = "button", disabled, className = "",
 }: Props) {
@@ -25,12 +25,12 @@ export default function CtaButton({
   useEffect(() => {
     const el = ref.current;
     if (!el || !isFinePointer() || document.documentElement.dataset.tier === "calm") return;
-    const xTo = gsap.quickTo(el, "x", { duration: 0.7, ease: "elastic.out(1, 0.45)" });
-    const yTo = gsap.quickTo(el, "y", { duration: 0.7, ease: "elastic.out(1, 0.45)" });
+    const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * 0.16);
-      yTo((e.clientY - (r.top + r.height / 2)) * 0.26);
+      xTo((e.clientX - (r.left + r.width / 2)) * 0.1);
+      yTo((e.clientY - (r.top + r.height / 2)) * 0.16);
     };
     const leave = () => {
       xTo(0);
@@ -48,7 +48,7 @@ export default function CtaButton({
   const cls = `ui-cta ui-cta--${variant}${size === "sm" ? " ui-cta--sm" : ""} ${className}`;
   const inner = (
     <>
-      <span className="ui-cta__label">{children}</span>
+      <span className="ui-cta__label"><span>{children}</span></span>
       {icon === "arrow" && <span className="ui-cta__icon"><ArrowUpRight /></span>}
     </>
   );

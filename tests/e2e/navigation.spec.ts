@@ -29,7 +29,7 @@ test("there and back: the opening plays once and nothing is left covering the pa
 test("a page change opens at the top, even from deep in home", async ({ page }) => {
   await page.goto("/?intro=0");
   await page.locator("#occasions").scrollIntoViewIfNeeded();
-  await page.locator("#occasions").getByRole("link", { name: "Weddings", exact: true }).click();
+  await page.locator("#occasions").getByRole("link", { name: /^Weddings\b/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Every table");
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
 });

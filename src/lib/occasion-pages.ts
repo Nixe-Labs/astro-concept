@@ -2,24 +2,29 @@
 // Private & Galas as data only. Every line restates their facts in content.ts (spec §2, no new claims).
 import { features, inclusions, reviews, steps, type OccasionSlug, type Review } from "./content.ts";
 import { clips, printSets, reels, reviewPhotos, type ImageAsset, type VideoAsset } from "./media.ts";
-import type { Cue } from "./cues.ts";
 
 export interface OccasionPageData {
   slug: OccasionSlug;
-  /** the hero's mono label */
+  /** the hero's small label */
   label: string;
   hero: { media: VideoAsset };
   /** "The night, as it unfolds": 4–5 beats of that kind of event */
   moments: { title: string; line: string; media: VideoAsset | ImageAsset }[];
-  /** PrintScene's style */
+  /** which print set the page shows */
   preset: "wedding" | "corporate" | "birthday" | "gala";
   /** the contact sheet, in frame order; the fifth frame is circled in grease pencil (a middle column at every width): here, the keeper of the burst */
   gallery: (VideoAsset | ImageAsset)[];
   reviews: Review[];
   reviewsTitle: string;
-  /** the hero's lighting cue and the page's accent (serif words, dots, the glow) */
-  feel: { cue: Cue; accent: string };
 }
+
+/** Each occasion's clip for the billing lists. Clean footage only: no burned-in captions in a hover preview. */
+export const OCCASION_CLIP: Record<OccasionSlug, VideoAsset> = {
+  corporate: clips.corpScanpan,
+  weddings: clips.wedSam2,
+  birthdays: clips.mPrintsPile,
+  "private-and-galas": clips.galaExpo,
+};
 
 const reviewsFor = (slug: OccasionSlug) => reviews.filter((r) => r.occasions.includes(slug));
 const sentence = (s: string) => `${s}.`;
@@ -27,7 +32,7 @@ const sentence = (s: string) => `${s}.`;
 export const occasionPages: Partial<Record<OccasionSlug, OccasionPageData>> = {
   weddings: {
     slug: "weddings",
-    label: "CUE · WEDDINGS",
+    label: "Weddings",
     hero: { media: clips.wedSam2 },
     moments: [
       { title: "Doors open", line: "A personalised welcome screen greets your guests.", media: clips.mWelcomeNames },
@@ -52,6 +57,5 @@ export const occasionPages: Partial<Record<OccasionSlug, OccasionPageData>> = {
     ],
     reviews: reviewsFor("weddings"),
     reviewsTitle: "What couples and guests say",
-    feel: { cue: "wedding", accent: "#E9CFA0" },
   },
 };

@@ -56,11 +56,11 @@ export default function NightMoments({ moments }: { moments: OccasionPageData["m
   }, []);
 
   return (
-    <section ref={root} id="night" className="u-section op-night" data-cue="amber" aria-labelledby="op-night-t">
+    <section ref={root} id="night" className="u-section op-night" data-theme="light" aria-labelledby="op-night-t">
       <div className="u-wrap">
-        <header className="op-head">
-          <p className="t-label op-label">CUE · The night</p>
-          <RackTitle id="op-night-t" className="t-display op-title" lines={["The night, ", <Fragment key="l">as it <em className="t-serif">unfolds</em></Fragment>]} />
+        <header className="ui-head">
+          <p className="t-label">The night</p>
+          <RackTitle id="op-night-t" className="t-display ui-head__t" lines={["The night, ", <Fragment key="l">as it <em>unfolds.</em></Fragment>]} />
         </header>
         <div className="op-night__track">
           <span className="op-night__line" aria-hidden><i className="op-night__fill" /></span>
@@ -70,7 +70,7 @@ export default function NightMoments({ moments }: { moments: OccasionPageData["m
                 <span className="op-moment__dot" aria-hidden />
                 <div className="op-moment__text">
                   <p className="t-label op-moment__n" aria-hidden>{pad(i + 1)} / {pad(moments.length)}</p>
-                  <RackTitle as="h3" className="t-serif op-moment__title" lines={[m.title]} />
+                  <RackTitle as="h3" className="t-display op-moment__title" lines={[m.title]} />
                   <p className="op-moment__line op-in" style={{ "--k": 1 } as CSSProperties}>{m.line}</p>
                 </div>
                 <div className="op-moment__media op-in" style={{ "--k": 2 } as CSSProperties}>

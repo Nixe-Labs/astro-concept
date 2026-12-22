@@ -1,7 +1,5 @@
 import "@/styles/op.css";
-import type { CSSProperties } from "react";
-import PrintScene from "@/components/home/PrintScene";
-import ReviewStack from "@/components/home/ReviewStack";
+import Reviews from "@/components/home/Reviews";
 import { occasions, type OccasionSlug } from "@/lib/content";
 import { occasionPages } from "@/lib/occasion-pages";
 import OccasionHero from "./OccasionHero";
@@ -11,20 +9,19 @@ import Included from "./Included";
 import BookingBand from "./BookingBand";
 import NextOccasion from "./NextOccasion";
 
-/** One occasion's night (spec §8): hero, the night, the print, the contact sheet, the word, the deal, the booking. */
+/** One occasion's night: the hero on the dark stage, then the bone rooms (the night, the frames, the word, the deal), then booking. */
 export default function OccasionPage({ slug }: { slug: OccasionSlug }) {
   const o = occasions.find((x) => x.slug === slug)!;
   const d = occasionPages[slug]!;
   return (
-    <div className="op" style={{ "--op-accent": d.feel.accent } as CSSProperties}>
-      <OccasionHero o={o} label={d.label} media={d.hero.media} feel={d.feel} />
+    <div className="op">
+      <OccasionHero o={o} label={d.label} media={d.hero.media} />
       <NightMoments moments={d.moments} />
-      <PrintScene preset={d.preset} id={`${d.preset}-print`} label="CUE · THE PRINT" noun={d.preset} />
-      <Gallery items={d.gallery} roll={`${o.title} · roll ${o.n}`} />
-      <ReviewStack reviews={d.reviews} id={`${d.preset}-reviews`} title={d.reviewsTitle} label="CUE · After party" />
+      <Gallery items={d.gallery} />
+      <Reviews reviews={d.reviews} id={`${d.preset}-reviews`} title={d.reviewsTitle} />
       <Included />
-      <BookingBand o={o} />
       <NextOccasion slug={slug} />
+      <BookingBand o={o} />
     </div>
   );
 }

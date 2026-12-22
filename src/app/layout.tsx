@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Mona_Sans } from "next/font/google";
 import "./globals.css";
 import "@/styles/shell.css";
 import "@/styles/ui.css";
 import Header from "@/components/shell/Header";
 import Footer from "@/components/shell/Footer";
 import PageShell from "@/components/shell/PageShell";
-import { Grain, StageLights } from "@/components/shell/Stage";
 import FlashLayer from "@/components/shell/FlashLayer";
 import Cursor from "@/components/shell/Cursor";
 import SmoothScroll from "@/components/shell/SmoothScroll";
@@ -15,10 +14,9 @@ import BookPill from "@/components/shell/BookPill";
 import { site } from "@/lib/content";
 import { INTRO_KEY, shouldPlayIntro } from "@/lib/session";
 
-const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--f-display", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--f-serif", display: "swap" });
-const body = Geist({ subsets: ["latin"], variable: "--f-body", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
+// variable width too: headlines stretch as they arrive and while the page scrolls fast
+const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--f-mona", display: "swap" });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -40,8 +38,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090A1A",
-  colorScheme: "dark",
+  themeColor: "#f2f0eb",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -67,8 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en-AU"
-      data-cue="indigo"
-      className={`${display.variable} ${serif.variable} ${body.variable} ${mono.variable}`}
+      className={`${mono.variable} ${mona.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -76,12 +73,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a className="sh-skip" href="#main">Skip to content</a>
-        <StageLights />
         <Header />
         <PageShell>{children}</PageShell>
         <Footer />
         <BookPill />
-        <Grain />
         <FlashLayer />
         <Cursor />
         <SmoothScroll />

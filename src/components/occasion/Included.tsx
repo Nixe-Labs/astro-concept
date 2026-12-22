@@ -1,12 +1,12 @@
 "use client";
-import { Fragment, useEffect, useRef, type CSSProperties } from "react";
+import "@/styles/gs.css";
+import { useEffect, useRef, type CSSProperties } from "react";
 import RackTitle from "@/components/ui/RackTitle";
-import { inclusions, inclusionsLabel, pricingNote } from "@/lib/content";
+import { inclusions, inclusionsLabel, inclusionsTitle, pricingNote } from "@/lib/content";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const words = inclusionsLabel.split(" "); // "Included in / every booking", the last word in the serif
+const words = inclusionsTitle.split(" "); // "Everything is taken care / of", the last word light
 
-/** "Included in every booking" (spec §8.6), compact: the eleven items tick off down the list, then the pricing line. */
+/** Everything that comes with every booking: the eleven items tick off down two columns, then the pricing line. */
 export default function Included() {
   const list = useRef<HTMLOListElement>(null);
 
@@ -22,23 +22,22 @@ export default function Included() {
   }, []);
 
   return (
-    <section id="included" className="u-section op-inc" data-cue="work" aria-labelledby="op-inc-t">
-      <div className="u-wrap">
-        <header className="op-head">
-          <p className="t-label op-label">CUE · Every booking</p>
-          <RackTitle id="op-inc-t" className="t-display op-title"
-            lines={[`${words.slice(0, -2).join(" ")} `, <Fragment key="l">{words.at(-2)} <em className="t-serif">{words.at(-1)}</em></Fragment>]} />
+    <section id="included" className="u-section gs gs--inc" data-theme="light" aria-labelledby="gs-inc-t">
+      <div className="u-wrap gs-inc">
+        <header className="ui-head gs-inc__head">
+          <p className="t-label">{inclusionsLabel}</p>
+          <RackTitle as="h2" id="gs-inc-t" className="t-display ui-head__t"
+            lines={[words.slice(0, 2).join(" "), <em key="l">{words.slice(2).join(" ")}.</em>]} />
+          <p className="t-lead gs-inc__note">{pricingNote}</p>
         </header>
-        <ol ref={list} className="op-inc__list">
+        <ol ref={list} className="gs-inc__list">
           {inclusions.map((x, i) => (
-            <li key={x} className="op-inc__item" style={{ "--k": i } as CSSProperties}>
-              <span className="op-inc__n" aria-hidden>{pad(i + 1)}</span>
-              <span className="op-inc__t">{x}</span>
-              <svg className="op-inc__tick" viewBox="0 0 24 24" aria-hidden><path pathLength={1} d="M4.5 12.5l5 5L19.5 6.5" /></svg>
+            <li key={x} className="gs-inc__item" style={{ "--k": i } as CSSProperties}>
+              <svg className="gs-inc__tick" viewBox="0 0 24 24" aria-hidden><path pathLength={1} d="M4.5 12.5l5 5L19.5 6.5" /></svg>
+              <span>{x}</span>
             </li>
           ))}
         </ol>
-        <p className="op-inc__note t-lead">{pricingNote}</p>
       </div>
     </section>
   );

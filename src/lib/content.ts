@@ -1,6 +1,5 @@
 // Every fact on the site, verbatim from astrophotobot.com.au (extracted from their live bundle, 2026-12-20).
 // New lines written for this concept only restate these facts (spec §2, no new claims).
-import type { Cue } from "./cues.ts";
 import type { EventType } from "./form.ts";
 
 export type OccasionSlug = "corporate" | "weddings" | "birthdays" | "private-and-galas";
@@ -12,7 +11,6 @@ export interface Occasion {
   subtitle: string;
   copy: string;
   eventType: EventType;
-  cue: Cue;
   /** Hero line on the occasion page; `accent` is set in the italic serif. */
   heroLine: { pre: string; accent: string; post?: string };
   bookLabel: string;
@@ -38,8 +36,6 @@ export const site = {
     "url": "https://maps.google.com/?cid=12416099448257576050"
   }
 } as const;
-
-export const ticker = { text: "2026 dates filling fast", action: "Check availability" } as const;
 
 export const hero = {
   title: "The future of capturing",
@@ -74,13 +70,13 @@ export const occasionsTitle = "Perfect for every occasion";
 
 export const occasions: Occasion[] = [
   { slug: "corporate", n: "01", title: "Corporate", subtitle: "Events & Conferences", copy: "Trade shows, product launches and company events. Custom branding turns every photo into shareable marketing your guests hand out themselves.",
-    eventType: "Corporate", cue: "corporate", heroLine: { pre: "Every photo becomes shareable", accent: "marketing" }, bookLabel: "Book your corporate event", live: false },
+    eventType: "Corporate", heroLine: { pre: "Every photo becomes shareable", accent: "marketing" }, bookLabel: "Book your corporate event", live: false },
   { slug: "weddings", n: "02", title: "Weddings", subtitle: "Ceremonies & Receptions", copy: "Roaming coverage reaches every table, every dance, every laugh - without your guests leaving their seats.",
-    eventType: "Wedding", cue: "wedding", heroLine: { pre: "Every table, every dance, every", accent: "laugh" }, bookLabel: "Book your wedding", live: true },
+    eventType: "Wedding", heroLine: { pre: "Every table, every dance, every", accent: "laugh" }, bookLabel: "Book your wedding", live: true },
   { slug: "birthdays", n: "03", title: "Birthdays", subtitle: "Milestones & Celebrations", copy: "Milestone birthdays, anniversaries and special celebrations deserve an experience your guests will remember long after the event ends.",
-    eventType: "Birthday", cue: "birthday", heroLine: { pre: "Remembered long after the", accent: "night", post: "ends" }, bookLabel: "Book your celebration", live: false },
+    eventType: "Birthday", heroLine: { pre: "Remembered long after the", accent: "night", post: "ends" }, bookLabel: "Book your celebration", live: false },
   { slug: "private-and-galas", n: "04", title: "Private & Galas", subtitle: "Galas & Special Events", copy: "Fundraisers, award ceremonies and exclusive parties. Astro adds sophistication while quietly capturing the authentic moments.",
-    eventType: "Other", cue: "gala", heroLine: { pre: "Sophistication, and the", accent: "authentic", post: "moments" }, bookLabel: "Book your gala", live: false },
+    eventType: "Other", heroLine: { pre: "Sophistication, and the", accent: "authentic", post: "moments" }, bookLabel: "Book your gala", live: false },
 ];
 
 export const reviewsTitle = "What our customers say";
@@ -136,14 +132,6 @@ export const reviews: Review[] = [
       "private-and-galas"
     ]
   }
-];
-
-/** Scene 4. Beats 1–2 are one guest's burned-in captions in their montage; beat 3 is wordless; 4 is Effie's review. */
-export const overheard: { quote: string | null; who: string; clip: "ohAwesome" | "ohBetter" | "ohSpeechless" | null }[] = [
-  { quote: "freaking awesome, like what the hell", who: "Guest, on the night", clip: "ohAwesome" },
-  { quote: "so much better than a normal photo booth", who: "Same guest, still going", clip: "ohBetter" },
-  { quote: null, who: "Speechless", clip: "ohSpeechless" },
-  { quote: "People are still talking about it.", who: "Effie K. · School cocktail party", clip: null },
 ];
 
 export const stepsTitle = "Getting started";

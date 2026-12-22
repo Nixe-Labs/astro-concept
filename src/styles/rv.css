@@ -1,153 +1,27 @@
-/* Scene 7, What our customers say: a pile of instant prints on a dark table under a warm lamp. Prefix rv-. */
+/* Reviews: one quote at a time, large, beside a still. Prefix rv-. */
 
-.rv { padding: clamp(104px, 24vw, 200px) 0 clamp(88px, 20vw, 168px); overflow-x: clip; }
-
-/* ---------- head ---------- */
-.rv__head { display: grid; justify-items: start; gap: 18px; }
-.rv__label { display: flex; align-items: center; gap: 12px; }
-.rv__label::before { /* a cue light in the room's current colour */
-  --c: color-mix(in oklab, var(--cue-a) 70%, var(--ice));
-  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c);
+.rv { padding: clamp(80px, 11vw, 160px) 0; }
+.rv-stage { display: grid; gap: 28px; outline: none; }
+.rv-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 3px; background: var(--bone-3); max-width: 420px; width: 72%; }
+.rv-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.06; transition: opacity 0.8s var(--ease-soft), scale 1.4s var(--ease-out); }
+.rv-photo img.is-on { opacity: 1; scale: 1; }
+.rv-quote:not([hidden]) { animation: rv-in 0.9s var(--ease-out) both; }
+@keyframes rv-in { from { opacity: 0; transform: translateY(18px); } }
+.rv-quote__text { font-size: clamp(1.4rem, 2.3vw, 2.2rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 300; }
+.rv-quote__text p + p { margin-top: 0.6em; }
+.rv-quote__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 26px; }
+.rv-quote__name { font-weight: 700; }
+.rv-nav { display: flex; align-items: center; gap: 8px; }
+.rv-nav__count { margin-right: auto; }
+.rv-nav__b {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-2);
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
 }
-.rv__title { font-size: var(--t-h2); }
-.rv__title em { font-size: 1.14em; line-height: 0.8; }
-.rv__badge { margin-top: 8px; }
-
-/* ---------- the table ---------- */
-.rv-stack { position: relative; display: grid; justify-items: center; margin-top: clamp(72px, 18vw, 120px); border-radius: var(--r-lg); }
-.rv-stack:focus-visible { outline-offset: 14px; }
-
-/* 1em = 1% of a print's width, so everything on a print scales with it */
-.rv-pile { --w: min(78vw, 320px); position: relative; isolation: isolate; width: var(--w); aspect-ratio: 100 / 147; font-size: calc(var(--w) / 100); }
-/* the lamp: a warm pool on the table, and the grain of the wood only where its light falls */
-.rv-pile::before, .rv-pile::after { content: ""; position: absolute; inset: -20% -96%; z-index: -1; pointer-events: none; }
-.rv-pile::before { /* wider than deep: a table seen from a chair, the lamp's hot spot just above the pile's middle */
-  background:
-    radial-gradient(30% 34% at 50% 44%, rgb(255 232 196 / 0.2), transparent 72%),
-    radial-gradient(closest-side, rgb(255 212 160 / 0.38), rgb(255 180 107 / 0.22) 30%, rgb(236 140 60 / 0.09) 56%, rgb(200 110 40 / 0.03) 76%, transparent);
-}
-.rv-pile::after {
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='320'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.006 .32' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .78  0 0 0 0 .52  0 0 0 .7 -.22'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>");
-  -webkit-mask-image: radial-gradient(closest-side, #000 8%, transparent 78%); mask-image: radial-gradient(closest-side, #000 8%, transparent 78%);
-  opacity: 0.3;
-}
-
-/* ---------- a print: lies in the pile (React), is tossed (GSAP), turns over (CSS) ---------- */
-.rv-print {
-  position: absolute; inset: 0;
-  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) rotate(calc(var(--r) * 1deg));
-  transition: transform 0.9s var(--ease-out);
-}
-.rv-print__toss {
-  --lift: 0; --hover: 0; --gx: 0;
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%; perspective: 1400px; text-align: left;
-  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.rv-print__toss:active { cursor: grabbing; }
-.rv-print__toss:focus-visible { outline-offset: 6px; border-radius: 1em; }
-.rv-print__toss::before { /* picked up: a deeper, softer shadow on the table */
-  content: ""; position: absolute; inset: 3% 4% 0; z-index: -1; border-radius: 1em; pointer-events: none;
-  box-shadow: 0 6em 10em rgb(0 0 0 / 0.62), 0 2em 3.4em rgb(0 0 0 / 0.36);
-  opacity: max(var(--lift), calc(var(--hover) * 0.55)); transition: opacity 0.4s var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .rv-print.is-top .rv-print__toss:hover { --hover: 1; }
-}
-
-.rv-print__card {
-  position: absolute; inset: 0; display: block; transform-style: preserve-3d; scale: calc(1 + var(--hover) * 0.012);
-  transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.25, 1), scale 0.5s var(--ease-out);
-}
-.rv-print[data-flipped="true"] .rv-print__card { transform: rotateY(180deg); }
-/* renderers that don't composite 3D ignore backface-visibility, so the face turning away also hides, but only once
-   it's past edge-on (0.45 s), so where backface-visibility works there's never a blank moment */
-.rv-print__back, .rv-print[data-flipped="true"] .rv-print__front { visibility: hidden; transition: visibility 0s 0.45s; }
-.rv-print[data-flipped="true"] .rv-print__back { visibility: visible; transition-delay: 0s; }
-
-.rv-print__face {
-  --tooth: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .34  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .55 -.16'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
-  position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 0.9em;
-  -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  background: var(--tooth), radial-gradient(130% 90% at 32% 10%, #fbf8f1, #efe9dc 55%, #ded4c1);
-  box-shadow: 0 0.2em 0.4em rgb(0 0 0 / 0.34), 0 1.3em 2.8em rgb(16 8 0 / 0.5);
-}
-.rv-print__face::after { /* prints further down the pile sit in the shadow of the ones above */
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: rgb(20 11 4);
-  opacity: calc(var(--d) * 0.17); transition: opacity 0.6s var(--ease-soft);
-}
-.rv-print__front { transform: rotateY(0deg); padding: 5.5em 5.5em 0; }
-.rv-print__back { transform: rotateY(180deg); }
-
-/* front: the photo, glossy, set in the white border; the name written in the wide strip below */
-.rv-print__photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 0.3em; background: #2a221c; }
-.rv-print__photo img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
-.rv-print__photo::after { /* the lamp's reflection in the gloss, sliding as the print moves, and the emulsion's darker rim */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgb(255 244 226 / 0.2) 43%, rgb(255 244 226 / 0.05) 51%, transparent 61%)
-    calc(50% + var(--gx) * 45%) 0 / 260% 100% no-repeat;
-  box-shadow: inset 0 0 0 1px rgb(40 24 8 / 0.28), inset 0 0 2.6em rgb(28 14 0 / 0.36);
-}
-.rv-print__cap { position: absolute; left: 6.5em; right: 6em; bottom: 0; height: 30em; display: flex; flex-direction: column; justify-content: center; gap: 2.4em; }
-.rv-print__name { font: italic 400 7.4em/1 var(--f-serif); letter-spacing: -0.01em; color: #1b2645; rotate: -1.2deg; transform-origin: 0 50%; }
-.rv-print__ctx { font: 500 3.6em/1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #5a5244; } /* ≈5:1 on the paper */
-
-/* back: the review, typed on the photo paper's back print */
-.rv-print__back { display: flex; flex-direction: column; gap: 4.2em; padding: 8em 7.5em 7.5em; }
-.rv-print__back::before {
-  content: ""; position: absolute; inset: -50%; pointer-events: none; transform: rotate(-26deg);
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='236' height='56'><g font-family='Menlo, monospace' font-size='9' letter-spacing='2.6' fill='%235b5040' fill-opacity='.1'><text x='0' y='18'>ASTRO PHOTOBOT</text><text x='118' y='46'>ASTRO PHOTOBOT</text></g></svg>");
-}
-.rv-print__back > * { position: relative; }
-.rv-print__stars { display: flex; gap: 0.9em; color: #d18f1c; }
-.rv-print__stars svg { width: 4.4em; height: 4.4em; }
-.rv-print__quote {
-  flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0.6em;
-  font: 400 5.3em/1.45 var(--f-body); color: #221c15; text-wrap: pretty;
-}
-.rv-print__quote--m { font-size: 5em; }
-.rv-print__quote--s { font-size: 4.65em; line-height: 1.42; }
-.rv-print__by { font: 500 3.3em/1.6 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #5a5244; }
-.rv-print__by-ctx { white-space: nowrap; } /* a long context moves down whole, dot and all, never leaving one word alone */
-.rv-print__by-name { font: italic 400 1.6em/1 var(--f-serif); letter-spacing: 0; text-transform: none; color: #1b2645; }
-
-/* dealt onto the table as the pile comes into view (ReviewStack adds .is-dealt) */
-html.js:not([data-tier="calm"]) .rv-pile:not(.is-dealt) .rv-print__toss { opacity: 0; }
-
-/* ---------- hint and controls ---------- */
-.rv-hint { margin-top: clamp(34px, 9vw, 48px); text-align: center; }
-.rv-hint i { font-style: normal; }
-.rv-hint__fine { display: none; }
-html[data-pointer="fine"] .rv-hint__touch { display: none; }
-html[data-pointer="fine"] .rv-hint__fine { display: inline; }
-
-.rv-ctrl { display: flex; align-items: center; gap: 18px; margin-top: 16px; }
-.rv-ctrl__btn {
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--ice);
-  border: 1px solid var(--line-2); background: rgb(14 16 20 / 0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  transition: border-color 0.3s, background-color 0.3s, transform 0.4s var(--ease-out);
-  -webkit-tap-highlight-color: transparent; /* Android's square flash; the press scale is the feedback */
-}
-.rv-ctrl__btn:hover { border-color: rgb(255 214 160 / 0.6); background-color: rgb(255 180 107 / 0.08); }
-.rv-ctrl__btn:active { transform: scale(0.94); }
-.rv-ctrl__btn--prev svg { transform: scaleX(-1); }
-.rv-count { min-width: 8ch; font: 500 0.8rem/1 var(--f-mono); letter-spacing: 0.16em; color: var(--ice-3); text-align: center; font-variant-numeric: tabular-nums; }
-.rv-count__n { display: inline-block; color: var(--ice); animation: rv-roll 0.55s var(--ease-out); }
-@keyframes rv-roll { from { opacity: 0; transform: translateY(70%); } }
-
-/* ---------- calm: the finished pile; prints swap with a short fade and turn over instantly ---------- */
-html[data-tier="calm"] .rv-print, html[data-tier="calm"] .rv-print__card, html[data-tier="calm"] .rv-print .rv-print__face { transition: none; }
-html[data-tier="calm"] .rv-print.is-top { animation: rv-fade 0.4s var(--ease-soft); }
-html[data-tier="calm"] .rv-print__toss { cursor: pointer; }
-html[data-tier="calm"] .rv-count__n { animation: none; }
-html[data-tier="calm"] .rv-hint i { display: none; }
-@keyframes rv-fade { from { opacity: 0; } }
-
-/* ---------- wide: the title on the left, the table on the right (below 1200 the two-line title can't share a row
-   with the pile, so tablets keep the phone's stacked layout) ---------- */
-@media (min-width: 1200px) {
-  .rv__wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(48px, 7vw, 112px); }
-  .rv__title { font-size: min(var(--t-h2), 5vw); } /* "CUSTOMERS say" stays one line in its column */
-  .rv-stack { margin: 0 clamp(0px, 4vw, 72px) 0 0; }
-  .rv-pile { --w: clamp(300px, 25vw, 380px); }
+.rv-nav__b:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.rv-nav__b--prev svg { transform: scaleX(-1); }
+html[data-tier="calm"] .rv-quote { animation: none; }
+@media (min-width: 900px) {
+  .rv-stage { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: 1fr auto; column-gap: clamp(40px, 7vw, 120px); align-items: start; }
+  .rv-photo { grid-row: span 2; width: 100%; }
+  .rv-nav { align-self: end; }
 }

@@ -1,28 +1,31 @@
-import Intro from "@/components/home/Intro";
+import Opening from "@/components/home/Opening";
+import Stage from "@/components/home/Stage";
 import Hero from "@/components/home/Hero";
-import FloorPlan from "@/components/home/FloorPlan";
-import Overheard from "@/components/home/Overheard";
-import PrintScene from "@/components/home/PrintScene";
+import Story from "@/components/home/Story";
+import Ribbon from "@/components/home/Ribbon";
 import Occasions from "@/components/home/Occasions";
-import ReviewStack from "@/components/home/ReviewStack";
-import FilmStrip from "@/components/home/FilmStrip";
-import RunSheet from "@/components/home/RunSheet";
-import BookTicket from "@/components/home/BookTicket";
+import Moments from "@/components/home/Moments";
+import Steps from "@/components/home/Steps";
+import Included from "@/components/occasion/Included";
+import Reviews from "@/components/home/Reviews";
+import Book from "@/components/home/Book";
 
-/** The night, in order (spec §7): doors, the floor, the talk, the print, the occasions, the word, the reels, the work, the list. */
+/** Home, in order: the opening; Astro in the white studio (hero, how it works, the prints); their guests; dark to book. */
 export default function Home() {
   return (
     <>
-      <Intro />
-      <Hero />
-      <FloorPlan />
-      <Overheard />
-      <PrintScene />
+      <Opening />
+      <Stage>
+        <Hero />
+        <Story />
+      </Stage>
+      <Ribbon />
       <Occasions />
-      <ReviewStack />
-      <FilmStrip />
-      <RunSheet />
-      <BookTicket />
+      <Moments />
+      <Steps />
+      <Included />
+      <Reviews />
+      <Book />
     </>
   );
 }

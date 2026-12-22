@@ -8,8 +8,6 @@ interface Props {
   media: VideoAsset | ImageAsset;
   /** CSS aspect-ratio of the screen, default "9 / 16" (their phone footage) */
   ratio?: string;
-  /** glow colour, default the current cue */
-  glow?: string;
   /** shared-element name for the page morph (React ViewTransition), e.g. "occ-weddings" */
   vtName?: string;
   segment?: [number, number];
@@ -23,14 +21,13 @@ interface Props {
 const isVideo = (m: VideoAsset | ImageAsset): m is VideoAsset => "poster" in m;
 
 /**
- * Footage framing rule (spec §5): a tall clip lit like a screen in a dark room, with a soft blurred glow of itself
- * behind it. Keeps phone footage sharp on any screen.
+ * Footage framing rule: their tall phone clips shown at their own shape, in a thin frame. Keeps phone footage sharp on
+ * any screen.
  */
 export default function LitFrame({
-  media, ratio = "9 / 16", glow, vtName, segment, autoPlay = true, priority = false, sizes = "(min-width: 900px) 32vw, 80vw",
+  media, ratio = "9 / 16", vtName, segment, autoPlay = true, priority = false, sizes = "(min-width: 900px) 32vw, 80vw",
   className = "", children,
 }: Props) {
-  const poster = isVideo(media) ? media.poster : media.src;
   const screen = (
     <div className="ui-frame__screen" style={{ "--ratio": ratio } as CSSProperties} data-cursor="frame">
       {isVideo(media) ? (
@@ -46,10 +43,7 @@ export default function LitFrame({
     </div>
   );
   return (
-    <div className={`ui-frame ${className}`} style={glow ? ({ "--glow": glow } as CSSProperties) : undefined}>
-      <div className="ui-frame__glow" aria-hidden>
-        <img src={asset(poster)} alt="" loading="lazy" decoding="async" />
-      </div>
+    <div className={`ui-frame ${className}`}>
       {vtName ? <ViewTransition name={vtName} share="sh-morph">{screen}</ViewTransition> : screen}
     </div>
   );

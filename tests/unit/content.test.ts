@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as c from "../../src/lib/content.ts";
-import { CUE_NAMES } from "../../src/lib/cues.ts";
 
 test("their facts are all present", () => {
   assert.equal(c.reviews.length, 6);
@@ -15,20 +14,13 @@ test("their facts are all present", () => {
   assert.equal(c.site.abn, "24 692 604 112");
 });
 
-test("occasions have unique slugs, real cues and a review each", () => {
+test("occasions have unique slugs and a review each", () => {
   const slugs = c.occasions.map((o) => o.slug);
   assert.deepEqual(slugs, ["corporate", "weddings", "birthdays", "private-and-galas"]);
   for (const o of c.occasions) {
-    assert.ok((CUE_NAMES as readonly string[]).includes(o.cue), o.slug);
     assert.ok(o.heroLine.accent.length > 0, o.slug);
     assert.ok(c.reviews.some((r) => r.occasions.includes(o.slug)), `${o.slug} has a review`);
   }
-});
-
-test("overheard quotes are only real words", () => {
-  assert.equal(c.overheard.length, 4);
-  assert.equal(c.overheard[2].quote, null);
-  assert.ok(c.reviews.some((r) => r.quote.includes(c.overheard[3].quote!)));
 });
 
 test("legal pages carry their full text", () => {

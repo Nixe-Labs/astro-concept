@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Home, assembled (spec §7): every scene in order, and whole scrolls that break nothing on either device.
-const ORDER = ["top", "floor", "overheard", "print", "occasions", "reviews", "reels", "how", "book"];
+// Home, assembled: every room in order, and whole scrolls that break nothing on either device.
+const ORDER = ["top", "how", "occasions", "moments", "steps", "included", "reviews", "book"];
 // `next dev` broadcasts any file's compile error to every open page
 const devNoise = /Module not found|status of 500|Failed to compile/;
 
@@ -15,7 +15,7 @@ function watch(page: Page) {
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-/** Scrolls top to bottom in screen-sized steps (the page grows as scenes pin), checking width at every stop. */
+/** Scrolls top to bottom in screen-sized steps, checking width at every stop. */
 async function scrollThrough(page: Page) {
   const wide: string[] = [];
   for (let y = 0; ; ) {
@@ -29,7 +29,7 @@ async function scrollThrough(page: Page) {
   return wide;
 }
 
-test("the scenes run in the spec's order", async ({ page }) => {
+test("the rooms run in order", async ({ page }) => {
   await page.goto("/?intro=0");
   const ids = await page.locator(ORDER.map((id) => `#${id}`).join(",")).evaluateAll((els) => els.map((e) => e.id));
   expect(ids).toEqual(ORDER);
@@ -48,7 +48,7 @@ test("turning the phone and the toolbar resizing mid-page keep the page whole", 
   const problems = watch(page);
   await page.goto("/?intro=0");
   const portrait = page.viewportSize()!;
-  for (const id of ["floor", "print", "reviews", "how"]) {
+  for (const id of ["how", "occasions", "reviews", "book"]) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     await page.setViewportSize({ width: portrait.height + 193, height: portrait.width }); // landscape
     await page.waitForTimeout(300);

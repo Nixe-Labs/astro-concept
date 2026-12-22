@@ -26,7 +26,7 @@ export default function LegalDoc({ doc }: { doc: Doc }) {
   }, [doc]);
 
   return (
-    <article className="u-section dc" data-cue="dim">
+    <article className="u-section dc" data-theme="light">
       <header className="dc-head u-wrap">
         <p className="t-label">The fine print</p>
         <RackTitle as="h1" className="dc-title t-display" lines={[doc.title]} />

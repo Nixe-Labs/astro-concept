@@ -1,13 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 import { reviews } from "../../src/lib/content";
 
-// The occasion template (spec §8), on its first real route.
+// The occasion template, on its first real route.
 const PAGE = "/weddings/";
 // `next dev` broadcasts any file's compile error to every open page and other scenes are mid-edit on the same
 // server: ignore such an error only when it names another file or route, never when it names this page
 const devNoise = (text: string, url = "") =>
   /Module not found|status of 500/.test(text) && /\//.test(text + url) &&
-  !/weddings|occasion|op[._]css|PrintScene|ReviewStack|Lightbox|LitFrame/i.test(text + url);
+  !/weddings|occasion|op[._]css|Reviews|Lightbox|LitFrame/i.test(text + url);
 let errors: string[] = [];
 
 async function open(page: Page) {
@@ -71,6 +71,8 @@ test("no console errors through the whole page", async ({ page }) => {
     await page.waitForTimeout(90);
   }
   await page.waitForTimeout(800);
-  // and the next-occasion list closes the page: every other occasion, then the way back to all of them
-  await expect(page.getByRole("link", { name: /All occasions/ })).toHaveAttribute("href", /\/#occasions$/);
+  // and "up next" lists every other occasion: a published page opens, the rest go to booking with their type
+  const next = page.locator(".oc--next");
+  await expect(next.getByRole("link")).toHaveCount(3);
+  await expect(next.getByRole("link", { name: /^Corporate\b/ })).toHaveAttribute("href", /\/\?type=corporate#book$/);
 });

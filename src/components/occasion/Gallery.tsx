@@ -12,10 +12,10 @@ const time = (s: number) => `0:${String(Math.round(s)).padStart(2, "0")}`;
 const FAV = 4; // the frame circled in grease pencil (occasion-pages.ts: the fifth)
 
 /**
- * Their footage for the occasion as a photographer's contact sheet (spec §8.4): strips of film on ivory paper, frame
- * numbers in the rebate, one favourite circled in red grease pencil. Any frame opens the shared Lightbox.
+ * Their footage for the occasion as a contact sheet: frame numbers under each, one favourite circled in grease
+ * pencil. Any frame opens the shared Lightbox.
  */
-export default function Gallery({ items, roll }: { items: Item[]; roll: string }) {
+export default function Gallery({ items }: { items: Item[] }) {
   const sheet = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -32,18 +32,14 @@ export default function Gallery({ items, roll }: { items: Item[]; roll: string }
   }, []);
 
   return (
-    <section id="gallery" className="u-section op-gal" data-cue="wedding" aria-labelledby="op-gal-t">
+    <section id="gallery" className="u-section op-gal" data-theme="light" aria-labelledby="op-gal-t">
       <div className="u-wrap">
-        <header className="op-head">
-          <p className="t-label op-label">CUE · Contact sheet</p>
-          <RackTitle id="op-gal-t" className="t-display op-title" lines={[<Fragment key="f">Frame by <em className="t-serif">frame</em></Fragment>]} />
+        <header className="ui-head">
+          <p className="t-label">Contact sheet</p>
+          <RackTitle id="op-gal-t" className="t-display ui-head__t" lines={[<Fragment key="f">Frame by <em>frame.</em></Fragment>]} />
         </header>
 
         <div ref={sheet} className="op-sheet">
-          <p className="op-sheet__note" aria-hidden>
-            <span>Astro 400</span>
-            <span>{roll}</span>
-          </p>
           <ul className="op-sheet__grid">
             {items.map((m, i) => {
               const v = isVideo(m);

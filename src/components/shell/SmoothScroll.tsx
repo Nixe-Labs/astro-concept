@@ -19,12 +19,20 @@ export default function SmoothScroll() {
     // lerp glides between wheel notches; `anchors` makes same-page "#id" links smooth too
     const lenis = new Lenis({ lerp: 0.085, anchors: true });
     setLenis(lenis);
-    lenis.on("scroll", ScrollTrigger.update);
+    // headlines run wider the faster the page moves (globals.css --wd), and spring back when it stops
+    const root = document.documentElement;
+    let wd = 100;
+    lenis.on("scroll", (l: Lenis) => {
+      ScrollTrigger.update();
+      const next = Math.round(100 + Math.min(Math.abs(l.velocity) * 0.45, 20));
+      if (next !== wd) root.style.setProperty("--wd", `${(wd = next)}%`);
+    });
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(tick);
+      root.style.removeProperty("--wd");
       lenis.destroy();
       setLenis(null);
     };
@@ -60,8 +68,12 @@ export default function SmoothScroll() {
       ["wheel", "touchstart", "keydown"].forEach((e) => addEventListener(e, release, { passive: true }));
     }
     const t = setTimeout(() => ScrollTrigger.refresh(), 350);
+    // the web font swapping in reflows the text: re-measure (which also re-holds an anchor)
+    let live = true;
+    document.fonts?.ready.then(() => live && ScrollTrigger.refresh());
     const done = setTimeout(release, 5000);
     return () => {
+      live = false;
       clearTimeout(t);
       clearTimeout(done);
       release();
