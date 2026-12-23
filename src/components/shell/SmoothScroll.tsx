@@ -19,20 +19,12 @@ export default function SmoothScroll() {
     // lerp glides between wheel notches; `anchors` makes same-page "#id" links smooth too
     const lenis = new Lenis({ lerp: 0.085, anchors: true });
     setLenis(lenis);
-    // headlines run wider the faster the page moves (globals.css --wd), and spring back when it stops
-    const root = document.documentElement;
-    let wd = 100;
-    lenis.on("scroll", (l: Lenis) => {
-      ScrollTrigger.update();
-      const next = Math.round(100 + Math.min(Math.abs(l.velocity) * 0.45, 20));
-      if (next !== wd) root.style.setProperty("--wd", `${(wd = next)}%`);
-    });
+    lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(tick);
-      root.style.removeProperty("--wd");
       lenis.destroy();
       setLenis(null);
     };
@@ -52,10 +44,13 @@ export default function SmoothScroll() {
     else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
 
-  // a new page starts at the top (unless it was opened on an anchor), and scenes re-measure
+  // a new page starts at the top (unless it was opened on an anchor), and scenes re-measure. Not the first page: the
+  // browser has placed it, and a visitor may already be scrolling before it's up
+  const arrived = useRef(false);
   useEffect(() => {
     const hash = location.hash.slice(1); // every id on the site is a plain slug
-    if (!hash && !popped) getLenis()?.scrollTo(0, { immediate: true });
+    if (!hash && !popped && arrived.current) getLenis()?.scrollTo(0, { immediate: true });
+    arrived.current = true;
     popped = false;
     // pins set up as scenes mount push an anchor down the page: hold it in place until the visitor takes over
     const anchor = () => scrollToId(hash, true);

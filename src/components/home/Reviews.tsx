@@ -6,6 +6,7 @@ import RackTitle from "@/components/ui/RackTitle";
 import { ArrowRight } from "@/components/ui/icons";
 import { reviews as all, reviewsTitle, type Review } from "@/lib/content";
 import { asset, reviewPhotos } from "@/lib/media";
+import NumLabel from "@/components/ui/NumLabel";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -14,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * swipe step through (wrapping). Every quote is in the page; the shown one is a live region, so a screen reader hears
  * the change.
  */
-export default function Reviews({ reviews = all, id = "reviews", title = reviewsTitle }: { reviews?: Review[]; id?: string; title?: string }) {
+export default function Reviews({ reviews = all, id = "reviews", title = reviewsTitle, num }: { reviews?: Review[]; id?: string; title?: string; num?: string }) {
   const [i, setI] = useState(0);
   const touch = useRef<number | null>(null);
   const n = reviews.length;
@@ -24,11 +25,11 @@ export default function Reviews({ reviews = all, id = "reviews", title = reviews
   useEffect(() => setI(0), [reviews]);
 
   return (
-    <section id={id} className="u-section rv" data-theme="light" aria-labelledby={`${id}-t`}>
+    <section id={id} data-sheet="Reviews" className="u-section rv" data-theme="light" aria-labelledby={`${id}-t`}>
       <div className="u-wrap">
+        <NumLabel n={num}>Reviews</NumLabel>
         <header className="ui-head ui-head--split">
           <div>
-            <p className="t-label">Reviews</p>
             <RackTitle as="h2" id={`${id}-t`} className="t-display ui-head__t" lines={[`${head} ${rest.slice(0, -1).join(" ")}`, <em key="s">{rest.at(-1)}.</em>]} />
           </div>
           <GoogleBadge className="ui-head__aside" />

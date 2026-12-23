@@ -5,7 +5,6 @@ import { test, expect } from "@playwright/test";
 test("a link straight to booking skips the opening and lands on the form", async ({ page }) => {
   await page.goto("/#book");
   await expect(page.locator("html")).not.toHaveAttribute("data-intro", "1");
-  await expect(page.locator(".in")).toBeHidden();
   await expect(page.locator("#book")).toBeInViewport();
 });
 

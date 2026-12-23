@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Mona_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "@/styles/shell.css";
 import "@/styles/ui.css";
@@ -11,12 +12,21 @@ import Cursor from "@/components/shell/Cursor";
 import SmoothScroll from "@/components/shell/SmoothScroll";
 import TierProbe from "@/components/shell/TierProbe";
 import BookPill from "@/components/shell/BookPill";
+import Xray from "@/components/shell/Xray";
 import { site } from "@/lib/content";
 import { INTRO_KEY, shouldPlayIntro } from "@/lib/session";
 
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
 // variable width too: headlines stretch as they arrive and while the page scrolls fast
 const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--f-mona", display: "swap" });
+// the drafted headlines' outlines (ui.css): Mona Sans at the two weights headlines use, cut static with each glyph's
+// overlapping contours merged; the variable font keeps them, and a stroke draws them (an "e"'s bar crossing its bowl).
+// shortcut: cut from the Mona Sans next/font fetched on 2026-12-22; if Google updates it, re-run
+// scripts/draft-outline-fonts.py
+const outline = localFont({
+  src: [{ path: "./fonts/draft-outline-300.woff2", weight: "300" }, { path: "./fonts/draft-outline-800.woff2", weight: "800" }],
+  variable: "--f-outline", display: "swap", adjustFontFallback: false,
+});
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -65,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en-AU"
-      className={`${mono.variable} ${mona.variable}`}
+      className={`${mono.variable} ${mona.variable} ${outline.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -74,6 +84,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="sh-skip" href="#main">Skip to content</a>
         <Header />
+        {/* the X-ray switch floats, but comes next after the header in the tab order */}
+        <Xray />
         <PageShell>{children}</PageShell>
         <Footer />
         <BookPill />

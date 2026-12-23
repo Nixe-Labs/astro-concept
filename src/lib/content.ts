@@ -169,6 +169,15 @@ export const inclusions = [
   "Full setup and pack down handled by our team",
   "Fully insured and venue-approved"
 ] as const;
+/** Astro's parts as its X-ray drawing names them, in their words: the Capture step ("interacting with guests"), the
+ * inclusions ("Personalised welcome screen greeting your guests", "Unlimited instant prints"), and the weddings copy
+ * ("Roaming coverage reaches every table"). */
+export const partLabels = {
+  head: "Interacting with guests",
+  screen: "Personalised welcome screen",
+  slot: "Unlimited instant prints",
+  base: "Roaming coverage",
+} as const;
 export const pricingNote = "Pricing is quoted to your event — tell us the date, venue and run time.";
 
 export const book = {

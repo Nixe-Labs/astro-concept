@@ -2,8 +2,6 @@
 
 .st { position: relative; z-index: var(--z-content); }
 .st-canvas { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
-/* the opening starts with the studio lights off */
-html[data-intro="1"] .st-canvas { background: #050505; }
 .st-canvas__gl { position: absolute !important; inset: 0; opacity: 0; transition: opacity 0.8s var(--ease-soft); }
 html:has(.st[data-mode="3d"]) .st-canvas__gl { opacity: 1; }
 .st-canvas canvas[data-cursor] { cursor: pointer; }
@@ -43,10 +41,12 @@ html:has(.st[data-mode="3d"]) .st-canvas__gl { opacity: 1; }
     background: linear-gradient(to bottom, rgb(242 240 235 / 0), rgb(242 240 235 / 0.86) 40%, var(--bone));
   }
   .st-hero__kicker { display: none; }
-  .st-hero__title { font-size: clamp(2.5rem, 11.4vw, 3.4rem); }
+  .st-hero__title { font-size: clamp(2.2rem, 9.8vw, 3rem); }
   .st-hero__sub { margin-top: 14px; font-size: 0.98rem; }
   .st-hero__ctas { width: 100%; flex-wrap: nowrap; margin-top: 20px; }
   .st-hero__ctas .ui-cta { flex: 1 1 0; --pad-x: 10px; gap: 10px; }
+  /* the narrowest phones can't fit both side by side */
+  @media (max-width: 359px) { .st-hero__ctas { flex-wrap: wrap; } .st-hero__ctas .ui-cta { flex-basis: 100%; } }
   .st-hero__foot { margin-top: 18px; }
 }
 
@@ -58,32 +58,48 @@ html:has(.st[data-mode="3d"]) .st-canvas__gl { opacity: 1; }
 .st-hero.is-in .st-hero__foot { transition-delay: 0.6s; }
 html:not(.js) .st-fade { opacity: 1; transform: none; }
 html[data-tier="calm"] .st-fade { transform: none; }
+/* once the first beat speaks (Story sets data-past) the hero steps aside, fading out and back in as one */
+.st-hero { transition: opacity 0.35s var(--ease-soft); }
+.st-hero[data-past] { opacity: 0; }
+.st-hero[data-past] * { pointer-events: none; }
 
 /* ---------- Story: four beats over the held canvas ---------- */
-.st-beat { position: relative; min-height: 100lvh; display: flex; align-items: center; }
+/* beats start 60lvh apart (Story's STEP): each keeps its full-screen box, overlapping the one before (or the hero) */
+.st-beat { position: relative; min-height: 100lvh; display: flex; align-items: center; margin-top: -40lvh; }
 .st-beat__wrap { width: min(100% - 2 * var(--gutter), var(--max)); }
 .st-beat__card { max-width: 30rem; }
 .st-beat__n { margin-bottom: 18px; }
 .st-beat__t { font-size: var(--t-h1); }
 .st-beat__copy { margin-top: 20px; max-width: 26em; }
-.st-beat__card > * { opacity: 0; transform: translateY(40px); transition: opacity 0.5s var(--ease-soft), transform 0.9s var(--ease-spring); }
-.st-beat.is-in .st-beat__card > * { opacity: 1; transform: none; }
-.st-beat.is-in .st-beat__t { transition-delay: 0.06s; }
+/* the title drafts itself (RackTitle); the label and the copy rise a little, without a bounce */
+.st-beat__card > :not(.ui-rack) { opacity: 0; transform: translateY(14px); transition: opacity 0.5s var(--ease-soft), transform 0.7s var(--ease-out); }
+.st-beat.is-in .st-beat__card > :not(.ui-rack) { opacity: 1; transform: none; }
+/* a beat's title (and the rain's) fades out with its copy when it stops speaking: dropping is-in alone would cut it off */
+html.js :is(.st-beat .ui-rack, .st-rain__t):not(.is-in) { opacity: 0; transition: opacity 0.5s var(--ease-soft); }
+html.js :is(.st-beat .ui-rack, .st-rain__t):not(.is-in) .ui-rack__fill { clip-path: none; }
+html.js :is(.st-beat .ui-rack, .st-rain__t):not(.is-in) .ui-rack__line::before,
+html.js :is(.st-beat .ui-rack, .st-rain__t):not(.is-in) .ui-rack__line::after { transform: none; }
+/* a beat that isn't speaking is invisible, so it takes no taps: its box overlaps the hero's (and the next beat's) */
+.st-beat:not(.is-in) .st-beat__card { pointer-events: none; }
 .st-beat.is-in .st-beat__copy { transition-delay: 0.14s; }
 html[data-tier="calm"] .st-beat__card > * { transform: none; }
 @media (max-width: 899px) {
   .st-beat { align-items: flex-end; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
-  .st-beat__t { font-size: clamp(2.6rem, 12vw, 3.6rem); }
+  .st-beat__t { font-size: clamp(2.2rem, 10.2vw, 3.1rem); }
 }
 
 /* ---------- The rain: a dozen prints tumble down and land in a pile ---------- */
-.st-rain { position: relative; height: 260lvh; }
+.st-rain { position: relative; height: 160lvh; margin-top: -40lvh; }
 .st-rain__pin {
   position: sticky; top: 0; height: 100lvh; display: flex; flex-direction: column; overflow: hidden; pointer-events: none;
   padding: calc(var(--nav-h) + 2vh) 0 3vh;
 }
 /* a still Astro can't step out of the way (the live one's camera looks down at the floor): the rain covers it */
-.st[data-mode="still"] .st-rain__pin { background: var(--bone); }
+.st[data-mode="still"] .st-rain__pin { background: var(--bg); }
+/* the head waits until the camera has turned to the floor (Story sets is-in; the title is a RackTitle played with it) */
+.st-rain__head > .t-label { opacity: 0; transition: opacity 0.5s var(--ease-soft); }
+.st-rain__head.is-in > .t-label { opacity: 1; }
+html:not(.js) .st-rain__head > .t-label { opacity: 1; }
 .st-rain__head { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .st-rain__t { font-size: var(--t-h1); }
 .st-rain__pile { position: relative; flex: 1; width: min(92vw, 1100px); margin: 1vh auto 0; }
@@ -98,7 +114,7 @@ html[data-tier="calm"] .st-beat__card > * { transform: none; }
 .st-rain__paper img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 @media (max-width: 899px) {
   .st-rain__pile { --w: 33vw; }
-  .st-rain__t { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+  .st-rain__t { font-size: clamp(2.1rem, 9.4vw, 2.9rem); }
 }
 html[data-tier="calm"] .st-rain { height: auto; }
 html[data-tier="calm"] .st-rain__pin { position: static; height: 100lvh; }

@@ -28,8 +28,8 @@ test("the hero: the wedding line as the page's only h1, and its booking CTA", as
   await open(page);
   const h1 = page.getByRole("heading", { level: 1 });
   await expect(h1).toHaveCount(1);
-  await expect(h1).toContainText("Every table, every dance, every");
-  await expect(h1).toContainText("laugh");
+  // its name as a screen reader hears it (the raw text also holds each word's outline copy)
+  await expect(h1).toHaveAccessibleName(/Every table, every dance, every\s+laugh/);
   const hero = page.locator("section").filter({ has: h1 });
   await expect(hero.getByRole("link", { name: "Book your wedding" })).toHaveAttribute("href", /\/\?type=weddings#book$/);
   await expect(hero.getByRole("link", { name: "See the night" })).toHaveAttribute("href", "#night");

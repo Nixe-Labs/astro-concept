@@ -7,7 +7,8 @@ import { Bloom, EffectComposer, Noise, ToneMapping } from "@react-three/postproc
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import Robot from "./Robot";
 import { flash } from "@/lib/flash";
-import { live, rig, type Shot } from "@/lib/rig";
+import { live, rig, studioLit, type Shot } from "@/lib/rig";
+import { useStage } from "@/lib/stage";
 
 const BLACK = new THREE.Color("#050505");
 // renders as the bone of the pages below (#f2f0eb, after tone mapping): the studio runs straight into them
@@ -29,6 +30,7 @@ function CameraRig() {
     live.back += (rig.back - live.back) * k;
     live.turn += (rig.turn - live.turn) * k;
     live.glide += (rig.glide - live.glide) * k;
+    live.xray += (rig.xray - live.xray) * k;
 
     const cam = camera as THREE.PerspectiveCamera;
     const back = live.back;
@@ -49,7 +51,8 @@ function Lights() {
   const bg = useRef(new THREE.Color());
 
   useFrame(() => {
-    const st = rig.stage;
+    // the X-ray view turns the studio down to near black, all the way by the halfway point where Astro swaps surfaces
+    const st = rig.stage * studioLit(live.xray);
     scene.environmentIntensity = 0.05 + 0.95 * st;
     if (key.current) key.current.intensity = 2.2 * st;
     if (fill.current) fill.current.intensity = 1.1 * st;
@@ -61,7 +64,7 @@ function Lights() {
     <>
       <directionalLight
         ref={key} position={[-5, 11, 7]} color="#fffaf2" intensity={0} castShadow
-        shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-radius={8}
+        shadow-mapSize={[512, 512]} shadow-bias={-0.0004} shadow-radius={8}
         shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={8} shadow-camera-bottom={-3}
       />
       <hemisphereLight ref={fill} args={["#ffffff", "#e9e4da", 0]} />
@@ -83,6 +86,22 @@ function Studio() {
   );
 }
 
+/**
+ * ContactShadows draws into its own target counting on the renderer to clear it first, to transparent (no shadow). The
+ * effect composer turns clearing off, so everything Astro rolled over stayed printed on the floor, and this opaque
+ * canvas clears to black (all shadow). So clearing, to transparent, is on just for that pass: placed either side of it,
+ * since frame callbacks run in mount order.
+ */
+const clearAlpha = { was: 1 };
+function ShadowClear({ on }: { on: boolean }) {
+  useFrame(({ gl }) => {
+    if (on) clearAlpha.was = gl.getClearAlpha();
+    gl.autoClear = on;
+    gl.setClearAlpha(on ? 0 : clearAlpha.was);
+  });
+  return null;
+}
+
 /** The studio floor: invisible but for the shadows on it, so it runs seamlessly into the white wall. */
 function Floor({ rich }: { rich: boolean }) {
   return (
@@ -91,7 +110,9 @@ function Floor({ rich }: { rich: boolean }) {
         <circleGeometry args={[40, 72]} />
         <shadowMaterial transparent opacity={0.13} />
       </mesh>
+      <ShadowClear on />
       <ContactShadows position={[0, 0.005, 0]} scale={9} blur={2.4} far={3} opacity={rich ? 0.8 : 0.6} resolution={rich ? 512 : 256} color="#3a352c" />
+      <ShadowClear on={false} />
     </>
   );
 }
@@ -101,7 +122,7 @@ function Floor({ rich }: { rich: boolean }) {
  * screen switches to it only once it has a frame (a texture whose video is still loading must never be uploaded).
  * The others pause.
  */
-function Astro({ clips, clip, print }: { clips: string[]; clip: { current: number }; print?: string[] }) {
+function Astro({ clips, clip, print, active }: { clips: string[]; clip: { current: number }; print?: string[]; active: boolean }) {
   const [tex, setTex] = useState<THREE.VideoTexture | null>(null);
   const printTex = usePrint(print);
   const cache = useRef(new Map<number, { v: HTMLVideoElement; t: THREE.VideoTexture }>());
@@ -145,6 +166,12 @@ function Astro({ clips, clip, print }: { clips: string[]; clip: { current: numbe
   useFrame(() => {
     if (want.current !== clip.current) show(clip.current);
   });
+  // off screen, the screen's clip stops decoding too
+  useEffect(() => {
+    const e = cache.current.get(want.current);
+    if (active) e?.v.play().catch(() => {});
+    else e?.v.pause();
+  }, [active]);
   // a tap on Astro takes your picture: it smiles, the flash fires
   const snap = () => {
     if (rig.smile) return;
@@ -242,19 +269,24 @@ export interface SceneProps {
   clip: { current: number };
   /** the print's four photos */
   print?: string[];
+  /** false while the stage is off screen: no frames are drawn */
+  active?: boolean;
   onReady?: () => void;
   className?: string;
 }
 
 /** Astro in a white studio. Loaded only in the browser (next/dynamic, ssr: false). */
-export default function AstroScene({ quality, clips, clip, print, onReady, className }: SceneProps) {
+export default function AstroScene({ quality, clips, clip, print, onReady, className, active = true }: SceneProps) {
   const full = quality === "full";
-  const [dpr, setDpr] = useState<number>(() => Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 1.75));
+  // a capped pixel ratio with 2× multisampling holds 60 fps on a Retina laptop and looks the same (measured: ratio
+  // 1.75 with 4× dropped frames; 1.5 with none stair-stepped the glass rim)
+  const [dpr, setDpr] = useState<number>(() => Math.min(devicePixelRatio, 1.5));
 
   return (
     <Canvas
       className={className}
       shadows="percentage"
+      frameloop={active ? "always" : "never"}
       dpr={dpr}
       flat={full}
       gl={{ antialias: !full, powerPreference: "high-performance", alpha: false }}
@@ -264,16 +296,17 @@ export default function AstroScene({ quality, clips, clip, print, onReady, class
       }}
     >
       <color attach="background" args={[BLACK]} />
-      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      {/* never mid-opening: a pixel-ratio change re-allocates every buffer, a visible hitch */}
+      <PerformanceMonitor onDecline={() => useStage.getState().intro === "done" && setDpr(1)} />
       <CameraRig />
       <Gaze />
       <Lights />
       <Studio />
-      <Astro clips={clips} clip={clip} print={print} />
+      <Astro clips={clips} clip={clip} print={print} active={active} />
       <Floor rich={full} />
       <Ready onReady={onReady} />
       {full && (
-        <EffectComposer multisampling={innerWidth < 700 ? 0 : 4} enableNormalPass={false}>
+        <EffectComposer multisampling={innerWidth < 700 ? 0 : 2} enableNormalPass={false}>
           <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.85} radius={0.68} />
           <ToneMapping mode={ToneMappingMode.NEUTRAL} />
           <Noise premultiply opacity={0.035} blendFunction={BlendFunction.SOFT_LIGHT} />

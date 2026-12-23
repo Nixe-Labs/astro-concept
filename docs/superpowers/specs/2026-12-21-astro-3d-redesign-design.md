@@ -95,3 +95,144 @@ The user found the black stage dark and the flat print card cheap ("not lively")
   twelve of their real prints tumble into a messy pile under "Memories, delivered instantly."
 - **More faces.** A ribbon of their guests' photos and reel frames, two rows sliding opposite ways, faster on scroll.
 - Weddings' hero moved to the light room to match; booking and footer stay dark.
+
+## 2026-12-22: Moments becomes a morphing deck of their photos; the site stops jittering
+
+**Why.** The Moments scatter left large empty gaps (a 12-column grid of mismatched heights, pushed apart by drift
+parallax) and repeated what the photo ribbon above already shows. The user also found the site flickery and jittery,
+then shared a reel of premotio.com (by Emotion): one deck of image cards that flies between formations as you scroll.
+
+**Approaches considered.** The morphing deck as Moments (chosen). The deck ending in Astro's screen playing the
+reels: most complete, longest. The deck in Occasions, with Moments as Astro's screen. (Before the reel, the user had
+picked "Astro's screen" over a video wall and a sideways reel cinema; the deck replaces it.)
+
+**Design (chosen by the user).** The section holds while you scroll. Their photos, prints and reel frames (about 40)
+are one deck of cards in 3D that flies from a loose tumbling cloud into a ring, a tilted wall, a starburst and a deep
+field, beside "Real guests, real nights." and a big list of their kinds of night (Weddings, Corporate, Birthdays,
+Private & Galas) with an arrow on the current one. Click any card to open it full screen (reels play with sound).
+Our own build of the technique, with Astro's media; nothing copied from premotio.
+
+**Builder's calls.**
+- Formations: cloud (intro), ring → Weddings, wall → Corporate, burst → Birthdays, field → Private & Galas; each
+  occasion's own photos take the front slots of its formation.
+- Cards are prints: the photo inside a thin white border, white on the back. Moving cards split their colours a
+  little with speed (on the image, never on controls). The cards fly on an arc toward the camera between formations,
+  each leaving at a slightly different moment.
+- One WebGL draw call for all cards (an instanced mesh over a texture atlas built in the browser); a second canvas
+  that only renders while the section is on screen; no post-processing.
+- Phones: fewer cards, formations sized for a tall screen, the list compacted above the deck. Calm and light devices
+  get a dense static grid of the same photos instead (no pinning).
+- An "Open the gallery" button gives keyboard and screen-reader users the same full-screen viewer.
+
+**Jitter (measured on the live site).** The scroll-speed headline stretch restyled the whole page and re-laid out
+every headline on each scroll frame (about 30 dropped frames in a 4-second scroll; 2 without it): it goes, and
+headlines still stretch and snap as they arrive. The 3D stops rendering once the stage is off screen, and the ribbon
+measures itself on resize instead of every frame, easing its speed instead of jumping.
+
+## 2026-12-22 (later): one ring, less scrolling, a smooth opening
+
+**Why.** The page felt like too much scrolling (about 19 screens; the deck alone held for 5.4), the deck showed too
+many effects, and the opening jittered: measured at a Retina pixel ratio, the 3D ran near 30 fps with a 0.2 s freeze
+as it started, and two of its effects were steppy by design (lights clacking on in three jumps, eyes flickering on).
+
+**Decided with the user.**
+- Moments keeps one effect, the spinning ring, with no hold: a one-screen section; as it comes into view the cards fly
+  in from a loose cloud and settle into the ring, which keeps turning as you scroll past. The list of kinds of night
+  goes (it named formations that no longer exist); the title and "Open the gallery" stay.
+- The robot story keeps every scene but closer together: beats a little over half a screen apart and a shorter rain
+  of prints, about 7.5 screens down to about 4.5. The page drops from about 19 screens to about 12.
+
+**Builder's calls.**
+- The opening: the studio lights fade up in one move, the eyes power on without flickering, the 3D renders lighter
+  on high-resolution screens (pixel ratio cap, cheaper anti-aliasing and shadows, chosen by measurement), materials
+  start with placeholder textures where that avoids a recompile (the print; the screen's video material still compiles
+  when its first frame arrives, measured as no slow frames), and the pixel ratio never changes during the shot.
+- Beats overlap their full-screen boxes so each still lays out as before; only the current beat's copy shows, chosen
+  from the scroll position.
+
+## 2026-12-22 (evening): Astro rolls in, headlines are drafted, nothing bounces
+
+**Why.** A clip popping up over the occasion names looked broken, and the text felt jumpy (headlines sprang past
+their place and snapped back from wide). The user pointed at nixe.in's reveal: guide lines, then each line types in
+as outlined letters behind a thin cursor, then fills in solid. They also wanted the robot to slide through and reveal
+the text at the start.
+
+**Decided with the user.**
+- Occasions: the hover clip goes. Rows stay clean (hovered name dark, others grey, the arrow slides); nothing covers
+  the words.
+- The opening is replaced: the page opens on the bright studio, Astro rolls in from off-screen left, the headline
+  appears behind it as it passes, and it stops at its spot (about 3 s).
+- Headlines across the site are drafted like nixe's: each line types in as outlined letters with a thin cursor
+  leading, then fills in solid, left to right; in the hero, timed to Astro rolling past.
+
+**Builder's calls.**
+- The roll-in: Astro rolls facing its way of travel, slows, turns to face you and smiles at its spot. The outline's
+  edge follows Astro's trailing edge on screen (a pure helper projects its position through the hero camera); lines
+  reaching past where it stops finish typing after; then each line fills, and the sub line, buttons, rating, header and
+  booking pill fade in. No letterbox, timecode, status or visible Skip any more; any tap, wheel or key (even before the
+  page is interactive) skips to the end. No camera flash in the opening (tapping Astro still takes your picture).
+- If the 3D is late (over 2.5 s), on still-image devices, and on later visits in the session, Astro is already in
+  place and the headline drafts in on its own; reduced motion just shows the words.
+- The drafted reveal lives in the shared headline component: an outline copy (hidden from screen readers) types in,
+  then the real text fills in. The story's beat titles draft in when their beat starts speaking.
+- Nothing bounces: every overshooting spring (beat copy, booking pill, headlines) becomes a smooth ease-out.
+
+## 2026-12-23: Black and white, an X-ray view, and Astro drawn from its model (after nixe.in)
+
+**Why.** The user finds the site too white. They pointed at nixe.in: near-black "night" sections alternating with
+paper ones, joined by a curved seam that glows blue; its X-ray theme (glowing white wireframe drawings, and an X-RAY
+button that turns the page into an engineering drawing of itself); and asked for illustrations.
+
+**Decided with the user.**
+- Bright hero, dark below: Astro's white studio stays for the hero and the robot story. From the photo ribbon down,
+  sections alternate night and paper, and the page ends on the dark footer with the name across it.
+- X-ray is both a toggle and a drawing style. An X-RAY button turns the page into an engineering drawing: Astro
+  becomes a glowing wireframe with its parts labelled in their own words, headlines turn to outlines with spec tags,
+  and a sheet frame and section bar appear (Esc exits). The night sections carry X-ray drawings.
+- The illustrations are Astro, drawn from its own 3D model: white-line drawings (an exploded view with construction
+  lines and callouts, a three-quarter view, small drawings for the steps).
+- Headlines go uppercase like nixe's, on thin guide lines, under numbered mono section labels ("01 / OCCASIONS").
+
+**Approaches (the drawings).** (a) A live WebGL wireframe per section: true to the model, but every extra GPU context
+costs frames, and this user notices jank. (b) Images rendered offline: crisp, but frozen, heavy, and they drift from the
+model. (c) **Picked:** SVG computed from Astro's shape, using the same numbers the 3D robot is built from, projected to
+lines when the page renders (in the static export, at build). Crisp at any density, cheap to scroll past, and drawn in
+stroke by stroke like a plotter. For the X-ray view of the live robot, Astro's materials swap to one X-ray shader;
+there is no second scene.
+
+**Builder's calls.**
+- **Order:** studio → Ribbon (night) → Occasions (paper) → Moments (night) → Steps (paper) → Included (night) →
+  Reviews (paper) → Book (night, as now) → footer (ink, as now).
+  - Night and paper are the existing dark and light themes, so the header's ink follows as it does now.
+  - Each night-to-paper edge (Ribbon→Occasions, Moments→Steps, Included→Reviews) is a curved seam with a white-blue
+    rim and a soft glow in Astro blue: decoration on a section edge, not a control.
+  - Paper-to-night edges are a straight cut.
+- **Section labels:** the kicker on each home section becomes a numbered mono label ("01 / OCCASIONS") on a hairline,
+  with "ASTRO" at the right. Plates get faint column guides with + marks at the label row.
+- **Headlines:**
+  - Uppercase in CSS only: the page keeps their copy's case, so screen readers and copy are unchanged.
+  - Each line sits between a cap-height and a baseline guide rule; the rules draw in from the left just before the
+    outline types. Sizes are tuned so no word overflows a 320 px phone.
+- **Drawings:**
+  - Included (night): an exploded three-quarter Astro with four callouts in their words — face "Interacting with
+    guests", screen "Personalised welcome screen", print slot "Unlimited instant prints", base "Roaming coverage".
+  - Book (night): a three-quarter Astro beside the form, on wide screens.
+  - Steps (paper): a small ink drawing per step — a date on the screen (Book), dimension marks (Setup), a flash and a
+    frame (Capture), a print sliding out (Print & Share).
+  - Lines facing away are fainter, so depth reads through the X-ray. The drawings draw themselves in once, when
+    scrolled to; reduced motion shows them drawn. They are decorative and hidden from screen readers (the list and
+    steps say the same in words).
+- **X-ray view:**
+  - The button sits bottom-left (the Book pill holds bottom-right on desktop and the centre on phones); it is a round
+    icon on phones. Its pressed state is announced; Esc or the button exits.
+  - In X-ray, the studio goes dark and Astro turns to a glowing see-through wireframe. Its shader is compiled ahead,
+    so switching doesn't stall. The same four parts are labelled.
+  - Headlines show their outline with a spec tag ("H2 · MONA SANS 800 · CAPS"); buttons get a dashed outline and their
+    measured size.
+  - Photos and video become X-ray negatives (grey, inverted).
+  - A sheet frame (1–8 across, A–E down) appears with a bar naming the section under the middle of the screen
+    ("§ ASTRO · OCCASIONS · SHEET 03/09 · ESC TO EXIT").
+  - On the still-image and calm tiers, the still of Astro becomes a negative.
+- **Scope:** the home page this round. The shared Included section is night wherever it appears; the occasion pages
+  otherwise keep their look.
+- **Budget:** scrolling and the opening stay as smooth as now, measured before calling it done.

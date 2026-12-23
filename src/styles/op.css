@@ -91,7 +91,7 @@ html[data-tier="calm"] .op-cell__circle path { stroke-dashoffset: 0; transition:
 /* ---------- 7. the closing band ---------- */
 .op-band { padding: clamp(100px, 13vw, 190px) 0; }
 .op-band__wrap { display: grid; justify-items: start; }
-.op-band__title { margin-top: 18px; font-size: var(--t-h1); max-width: 9em; }
+.op-band__title { margin-top: 18px; font-size: min(var(--t-h1), 8.4vw); max-width: 10em; } /* "UNFORGETTABLE?" fits a 320px phone */
 .op-band__sub { margin-top: 24px; max-width: 26em; }
 .op-band__cta { margin-top: 34px; }
 .op-band__reach { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 36px; color: var(--fg-2); }

@@ -86,7 +86,7 @@ html[data-nav="light"] { --nav-fg: var(--char); --nav-bg: var(--bone); --logo-ri
 .sh-drop__item { display: flex; align-items: baseline; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); transition: background 0.25s; }
 .sh-drop__item:hover { background: var(--bone-2); }
 .sh-drop__t { font: 400 1.35rem/1 var(--f-display); letter-spacing: -0.02em; }
-.sh-drop__s { margin-left: auto; font: 600 0.66rem/1 var(--f-body); letter-spacing: 0.07em; color: #85817a; text-transform: uppercase; }
+.sh-drop__s { margin-left: auto; font: 600 0.66rem/1 var(--f-body); letter-spacing: 0.07em; color: #6f6b64; text-transform: uppercase; }
 
 /* burger + phone menu (a sibling of the header so the header's transform can't trap it) */
 .sh-burger { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
@@ -116,7 +116,8 @@ html:has(.sh-menu.is-open) { --nav-fg: var(--bone); --logo-rim: var(--bone); }
 .sh-footer { position: relative; z-index: var(--z-content); padding: clamp(72px, 10vw, 140px) 0 calc(24px + env(safe-area-inset-bottom)); overflow: hidden; border-top: 1px solid var(--line); }
 .sh-footer__cols { display: grid; gap: 40px 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sh-footer__follow { grid-column: 1 / -1; }
-.sh-footer__follow-t { font-size: clamp(2rem, 4vw, 3.2rem); }
+.sh-footer__follow-t { font-size: clamp(1.5rem, 7vw, 3.2rem); } /* in caps, "@ASTROPHOTOBOT" must fit a 320px phone */
+@media (min-width: 700px) { .sh-footer__follow-t { font-size: clamp(2rem, 4vw, 3.2rem); } }
 .sh-footer__follow-t a { transition: opacity 0.3s; }
 .sh-footer__follow-t a:hover { opacity: 0.7; }
 .sh-footer__follow-s { margin-top: 12px; max-width: 34ch; color: var(--fg-2); }
@@ -131,9 +132,11 @@ html:has(.sh-menu.is-open) { --nav-fg: var(--bone); --logo-rim: var(--bone); }
 .sh-footer__col a { transition: color 0.3s; }
 .sh-footer__col a:hover { color: var(--fg); }
 @media (max-width: 599px) { .sh-footer__col:last-child { grid-column: 1 / -1; } } /* the email needs the full width */
+/* the name in its own case, edge to edge without being cut (in caps it was wider than the screen) */
 .sh-footer__name {
+  text-transform: none;
   margin: clamp(56px, 9vw, 120px) 0 clamp(10px, 2vw, 24px); text-align: center; white-space: nowrap;
-  font-size: 43vw; line-height: 0.74; letter-spacing: -0.055em; color: var(--bone);
+  font-size: 40vw; line-height: 0.74; letter-spacing: -0.055em; color: var(--bone);
 }
 .sh-footer__legal { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; color: var(--fg-3); font-size: 0.8rem; }
 .sh-footer__legal nav { display: flex; gap: 18px; }
@@ -152,7 +155,7 @@ html:has(.sh-menu.is-open) { --nav-fg: var(--bone); --logo-rim: var(--bone); }
   background: var(--electric); color: #fff; font: 700 0.8rem/1 var(--f-body); letter-spacing: 0.03em; text-transform: uppercase;
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
   transform: translateY(140%) scale(0.8); opacity: 0;
-  transition: transform 0.7s var(--ease-spring), opacity 0.35s;
+  transition: transform 0.6s var(--ease-out), opacity 0.35s;
 }
 .sh-pill.is-shown { transform: none; opacity: 1; }
 @media (min-width: 1000px) { .sh-pill { left: auto; right: 28px; bottom: 28px; } }

@@ -1,22 +1,58 @@
 /* Shared UI primitives. Prefix ui-. */
 
-/* ---------- RackTitle: lines rise out of a mask and pull into focus ---------- */
-.ui-rack { display: block; }
-/* each line springs up out of its mask, arriving wide and snapping to width */
-.ui-rack__line { display: block; overflow: hidden; padding-block: 0.08em 0.18em; margin-block: -0.08em -0.18em; }
-.ui-rack__inner {
-  display: inline-block; transform: translateY(108%); opacity: 0;
-  transition: transform 0.95s var(--ease-spring), opacity 0.45s var(--ease-out);
-  transition-delay: calc(var(--d, 0s) + var(--i) * 0.08s);
+/* ---------- RackTitle: drafted headlines ---------- */
+.ui-rack { display: block; width: fit-content; max-width: 100%; }
+/* nixe's guide lines: each line of a headline sits between a cap-height and a baseline rule, as wide as the headline,
+   drawn in from the left just before the line types (--g0) */
+.ui-rack__line { position: relative; }
+.ui-rack__line::before, .ui-rack__line::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--line-2); pointer-events: none;
+  transform: scaleX(0); transform-origin: left;
 }
-.ui-rack:not(.is-in) .ui-rack__inner { white-space: nowrap; }
-.ui-rack.is-in .ui-rack__inner {
-  transform: none; opacity: 1;
-  animation: ui-stretch 1.25s var(--ease-spring) both; animation-delay: calc(var(--d, 0s) + var(--i) * 0.08s + 0.05s);
+.ui-rack__line::before { top: 0.09em; }
+.ui-rack__line::after { bottom: 0.09em; }
+.ui-rack:is(.is-in, .is-driven) .ui-rack__line::before, .ui-rack:is(.is-in, .is-driven) .ui-rack__line::after {
+  animation: ui-guide 0.5s var(--ease-out) var(--g0, 0s) both;
 }
-@keyframes ui-stretch { from { font-stretch: 125%; } }
-html:not(.js) .ui-rack__inner { transform: none; opacity: 1; }
-html[data-tier="calm"] .ui-rack__inner { transform: none; animation: none; transition: opacity 0.6s var(--ease-soft); }
+@keyframes ui-guide { to { transform: none; } }
+html:not(.js) .ui-rack__line::before, html:not(.js) .ui-rack__line::after,
+html[data-tier="calm"] .ui-rack__line::before, html[data-tier="calm"] .ui-rack__line::after { transform: none; animation: none; }
+/* drafted, like nixe's: each word's outline copy types in behind a thin caret, then its letters fill in, both clipped
+   from the right (fully shown, the clip reaches past the box so nothing is shaved off) */
+.ui-rack__line { display: block; }
+.ui-rack__ink { position: relative; display: inline-block; }
+.ui-rack__out, .ui-rack__fill { clip-path: inset(-0.2em 100% -0.3em -0.1em); }
+/* the outline: only the letters' fill goes clear (the stroke keeps the heading's colour), drawn from static cuts of the
+   font without overlapping contours (layout.tsx); not selectable, so copying a headline gives its words once */
+.ui-rack__out {
+  position: absolute; inset: 0; font-family: var(--f-outline), var(--f-display); -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px currentColor; user-select: none;
+}
+.ui-rack__caret {
+  position: absolute; top: 0.12em; bottom: 0.16em; left: 0; width: max(2px, 0.035em); background: currentColor;
+  opacity: 0; pointer-events: none;
+}
+/* once a word has filled, its outline goes: left under the letters, the stroke's outer half would thicken them */
+.ui-rack.is-in:not(.is-driven) .ui-rack__out {
+  animation: ui-type var(--td) linear var(--t0) both, ui-gone 0s linear calc(var(--tf) + 0.6s) forwards;
+}
+.ui-rack.is-in:not(.is-driven) .ui-rack__caret { animation: ui-caret var(--td) linear var(--t0) forwards; }
+.ui-rack.is-in:not(.is-driven) .ui-rack__fill { animation: ui-type 0.6s var(--ease-out) var(--tf) both; }
+/* the opening writes the hero's outline itself, each word to --p (0 → 1, set on its ink as Astro passes; --c shows the
+   caret while it types); a word it has written (.is-filled) fills in, then loses its outline */
+.ui-rack.is-driven .ui-rack__out { clip-path: inset(-0.2em calc((100% + 0.2em) * (1 - var(--p, 0)) - 0.2em) -0.3em -0.1em); }
+.ui-rack.is-driven .ui-rack__caret { left: calc(var(--p, 0) * 100%); opacity: var(--c, 0); }
+.ui-rack.is-driven .ui-rack__ink.is-filled .ui-rack__fill { animation: ui-type 0.6s var(--ease-out) 0.1s both; }
+.ui-rack.is-driven .ui-rack__ink.is-filled .ui-rack__out { animation: ui-gone 0s linear 0.7s forwards; }
+@keyframes ui-type { to { clip-path: inset(-0.2em -0.2em -0.3em -0.1em); } }
+@keyframes ui-gone { to { visibility: hidden; } }
+@keyframes ui-caret { from { left: 0; opacity: 1; } 99.9% { opacity: 1; } to { left: 100%; opacity: 0; } }
+/* without JS, or with reduced motion: just the words (calm ones fade in) */
+html:not(.js) .ui-rack__out, html:not(.js) .ui-rack__caret,
+html[data-tier="calm"] .ui-rack__out, html[data-tier="calm"] .ui-rack__caret { display: none; }
+html:not(.js) .ui-rack__fill { clip-path: none; }
+html[data-tier="calm"] .ui-rack__fill { clip-path: none; animation: none !important; opacity: 0; transition: opacity 0.6s var(--ease-soft); }
+html[data-tier="calm"] .ui-rack.is-in .ui-rack__fill { opacity: 1; }
 
 /* ---------- CtaButton: a flat block; on hover the label rolls up and the arrow goes round ---------- */
 .ui-cta {
@@ -98,6 +134,47 @@ html[data-tier="calm"] .ui-cta__icon svg { animation: none; }
 @keyframes ui-eq { from { height: 4px; } to { height: 15px; } }
 
 /* ---------- Section head: a small label over a big serif title (the bone rooms and the occasion pages) ---------- */
+/* a section's numbered label (NumLabel), as nixe's: mono, on a hairline across the column, the name at the right */
+.ui-num {
+  display: flex; align-items: baseline; gap: 0.5em; width: 100%; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  font-family: var(--f-mono); letter-spacing: 0.14em;
+}
+.ui-num__n, .ui-num__brand { flex: none; white-space: nowrap; }
+/* + marks where the label's hairline ends */
+.ui-num { position: relative; }
+.ui-num::before, .ui-num::after {
+  content: ""; position: absolute; bottom: -5px; width: 9px; height: 9px; color: var(--fg-3); pointer-events: none;
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+.ui-num::before { left: -5px; }
+.ui-num::after { right: -5px; }
+/* nixe's column guides: faint verticals in the gutters, just outside the content, on wide screens */
+@media (min-width: 900px) {
+  .u-section[data-theme] {
+    --guide: calc(50% - min(100% - 2 * var(--gutter), var(--max)) / 2 - var(--gutter) / 2);
+    background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+    background-size: 1px 100%; background-repeat: no-repeat; background-position: var(--guide) 0, calc(100% - var(--guide)) 0;
+  }
+}
+.ui-num__brand { margin-left: auto; color: var(--fg-3); }
+.u-wrap > .ui-num { margin-bottom: clamp(28px, 4vw, 52px); }
+
+/* a night section meets the paper below on a curved seam: its bottom edge bows gently down across the width with a white
+   rim and an Astro-blue glow (nixe's horizon). One gradient in a box just under the section: an ellipse half as wide again
+   as the box (its shallow middle shows, rising about a quarter of the seam to the edges, and nothing spills sideways),
+   dark inside, rim and glow just outside. The section
+   sits above the next one, whose top padding clears it. */
+/* a length, so script reads it in px: the header takes the night's ink over its bulge (Header) */
+@property --seam { syntax: "<length>"; inherits: true; initial-value: 0px; }
+:root { --seam: clamp(18px, 3.4vw, 56px); }
+.u-section.pl-seam { z-index: calc(var(--z-content) + 1); }
+.pl-seam::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(var(--seam) * 2.6);
+  pointer-events: none;
+  background: radial-gradient(75% var(--seam) at 50% 0, var(--bg) 98.4%, rgb(255 255 255 / 0.95) 100%,
+    rgb(120 175 255 / 0.9) 105%, rgb(0 102 255 / 0.55) 125%, rgb(0 102 255 / 0.16) 175%, transparent 250%);
+}
+
 .ui-head { margin-bottom: clamp(40px, 6vw, 88px); }
 .ui-head .t-label { margin-bottom: 18px; }
 .ui-head__t { font-size: var(--t-h2); }

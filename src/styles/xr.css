@@ -1,0 +1,127 @@
+/* X-ray drawings of Astro (XrayAstro): white lines on night, ink on paper, lines facing away fainter. Their glow is a
+   wider faint copy of each line, not a filter, so scrolling past costs nothing. They draw in once, stroke by stroke.
+   Prefix xr-. */
+.xr-astro { position: relative; color: var(--fg); aspect-ratio: 0.72; }
+.xr-astro svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* the lines are shared paths in <defs>, drawn by <use>s that set their width, fade and dash (inherited) */
+.xr-astro :is(path, use) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.xr-astro__front { stroke-width: 1.4; }
+.xr-astro__back { stroke-width: 1; opacity: 0.3; }
+.xr-astro__glow { stroke-width: 5; opacity: 0.14; }
+[data-theme="light"] .xr-astro__glow { display: none; }
+.xr-astro__guide { stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.32; }
+.xr-astro__lead { stroke-width: 1; opacity: 0.6; }
+.xr-astro__call {
+  /* no wider than the margin it sits in, so the words never leave the drawing's box */
+  position: absolute; width: max-content; max-width: 25%; font: 500 0.62rem/1.35 var(--f-mono); letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--fg-2);
+}
+.xr-astro__call--r { translate: 0.6em -50%; }
+.xr-astro__call--l { translate: calc(-100% - 0.6em) -50%; text-align: right; }
+
+/* drawn in once, the first time it's on screen; the construction lines, leaders and words come after */
+html.js .xr-astro :is(.xr-astro__front, .xr-astro__back) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+html.js .xr-astro.is-in :is(.xr-astro__front, .xr-astro__back) { animation: xr-draw 2.4s var(--ease-inout) forwards; }
+html.js .xr-astro :is(.xr-astro__guide, .xr-astro__lead, .xr-astro__call) { opacity: 0; transition: opacity 0.8s var(--ease-soft) 1.3s; }
+html.js .xr-astro.is-in .xr-astro__guide { opacity: 0.32; }
+html.js .xr-astro.is-in .xr-astro__lead { opacity: 0.6; }
+html.js .xr-astro.is-in .xr-astro__call { opacity: 1; }
+@keyframes xr-draw { to { stroke-dashoffset: 0; } }
+/* without JS their lines are never laid down (XrayAstro does it in the browser): no empty boxes */
+html:not(.js) .xr-astro { display: none; }
+/* reduced motion: already drawn */
+html[data-tier="calm"] .xr-astro :is(.xr-astro__front, .xr-astro__back) { stroke-dashoffset: 0; animation: none; }
+html[data-tier="calm"] .xr-astro :is(.xr-astro__guide, .xr-astro__lead, .xr-astro__call) { transition: none; }
+
+/* ---------- the X-ray view (Xray.tsx): html.xray ---------- */
+/* its switch, flat: floating bottom right above the Book pill on desktop (bottom left would sit on the hero's rating);
+   an icon in the header on phones */
+.xr-dock {
+  position: fixed; right: 28px; bottom: 92px; z-index: calc(var(--z-nav) - 2); display: inline-flex; align-items: center;
+  gap: 10px; min-height: 52px; padding: 0 20px 0 17px; border: 1px solid rgb(242 240 235 / 0.16); border-radius: 999px;
+  background: var(--ink); color: var(--bone); font: 600 0.7rem/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase;
+  transition: background 0.3s, color 0.3s, opacity 0.6s var(--ease-soft);
+}
+.xr-dock[aria-pressed="true"] { background: var(--bone); color: var(--ink); }
+.xr-dock svg { width: 16px; height: 16px; flex: none; }
+html[data-intro="1"] .xr-dock { opacity: 0; pointer-events: none; }
+.xr-nav { display: none; width: 40px; height: 40px; place-items: center; color: inherit; opacity: 0.75; transition: opacity 0.3s; }
+.xr-nav[aria-pressed="true"], .xr-nav:hover { opacity: 1; }
+.xr-nav svg { width: 17px; height: 17px; }
+@media (max-width: 999px) {
+  .xr-dock { display: none; }
+  .xr-nav { display: grid; }
+}
+
+/* the sheet: a drawing frame, 1–8 across and A–E down, over whatever is on screen (difference reads on night and paper) */
+.xr-sheet { position: fixed; inset: 0; z-index: calc(var(--z-nav) - 3); pointer-events: none; color: #fff; mix-blend-mode: difference; }
+.xr-sheet__frame { position: absolute; inset: 14px; border: 1px solid currentColor; opacity: 0.4; }
+.xr-sheet__cols, .xr-sheet__rows { position: absolute; display: flex; justify-content: space-around; font: 500 9px/14px var(--f-mono); opacity: 0.6; }
+.xr-sheet__cols { left: 14px; right: 14px; height: 14px; }
+.xr-sheet__cols--top { top: 0; }
+.xr-sheet__cols--bottom { bottom: 0; }
+.xr-sheet__rows { top: 14px; bottom: 14px; width: 14px; flex-direction: column; align-items: center; }
+.xr-sheet__rows--left { left: 0; }
+.xr-sheet__rows--right { right: 0; }
+
+/* the bar: which sheet this is; at the bottom between the X-ray button and the Book pill, on phones the sheet's title */
+.xr-bar {
+  position: fixed; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 32px); bottom: 36px;
+  z-index: calc(var(--z-nav) - 2); display: flex; align-items: stretch; border: 1px solid rgb(242 240 235 / 0.16);
+  border-radius: 6px; background: var(--ink); color: var(--bone); font: 600 0.64rem/1 var(--f-mono); letter-spacing: 0.14em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.xr-bar > * { display: flex; align-items: center; padding: 13px 15px; }
+.xr-bar > * + * { border-left: 1px solid rgb(242 240 235 / 0.12); }
+.xr-bar__on::before { content: ""; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: currentColor; }
+.xr-bar__exit { color: rgb(242 240 235 / 0.7); text-transform: inherit; letter-spacing: inherit; }
+.xr-bar__exit:hover { color: var(--bone); }
+.xr-bar__name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+/* phones: a strip along the sheet's top edge, in place of its numbers, so it covers neither the header nor Astro's head
+   (which comes up close under the header); the header's switch leaves, and there's no Esc */
+@media (max-width: 999px) {
+  .xr-bar {
+    top: 0; bottom: auto; left: 14px; right: 14px; width: auto; max-width: none; height: 14px; justify-content: center;
+    z-index: calc(var(--z-nav) + 1); border: 0; border-radius: 0; background: none; color: #fff; mix-blend-mode: difference;
+    font-size: 9px; pointer-events: none;
+  }
+  .xr-bar > * { padding: 0 8px; }
+  .xr-bar > * + * { border-left: 0; }
+  .xr-bar__on::before { width: 5px; height: 5px; margin-right: 6px; }
+  .xr-bar__name { line-height: 14px; }
+  .xr-bar__sheet, .xr-bar__exit, .xr-sheet__cols--top { display: none; }
+}
+
+/* headlines become outlines (the overlap-free cut, same metrics) with a spec tag; buttons get a dashed outline and their
+   measured size; photos and video become negatives; sections show a faint grid */
+html.xray .t-display:not(.rv-quote__text) { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px currentColor; font-family: var(--f-outline), var(--f-display); }
+html.xray .ui-rack { position: relative; }
+html.xray .ui-rack::before {
+  content: attr(data-spec) " · MONA SANS 800 · CAPS"; position: absolute; left: 0; bottom: calc(100% + 8px); padding: 4px 7px;
+  border-radius: 2px; background: var(--fg); color: var(--bg); font: 600 9px/1 var(--f-mono); letter-spacing: 0.12em; white-space: nowrap;
+}
+/* the story's small labels sit tight over their headlines: they lift clear of the tag (moved, so nothing reflows) */
+html.xray .t-label:not(.ui-num):has(+ .ui-rack) { translate: 0 -24px; }
+html.xray .ui-cta { position: relative; outline: 1px dashed currentColor; outline-offset: 5px; }
+html.xray .ui-cta::after {
+  content: "BTN " attr(data-xr-size); position: absolute; left: -5px; bottom: calc(100% + 10px); color: var(--fg-2);
+  font: 600 9px/1 var(--f-mono); letter-spacing: 0.12em; white-space: nowrap; pointer-events: none;
+}
+html.xray main :is(img, video), html.xray .mo-deck canvas { filter: grayscale(1) invert(1) contrast(1.1); }
+/* the phone's scrim under the hero's words turns dark with the studio, as its words change ink (Stage) */
+.st[data-theme="dark"] .st-canvas::after { background: linear-gradient(to bottom, rgb(11 11 12 / 0), rgb(11 11 12 / 0.86) 40%, var(--ink)); }
+/* the live Astro's parts, named beside the robot (drei Html follows them) */
+.xr-part {
+  width: max-content; max-width: 12em; color: var(--bone); font: 600 0.62rem/1.35 var(--f-mono); letter-spacing: 0.12em;
+  text-transform: uppercase; pointer-events: none; padding: 0 0 0 26px; position: relative; translate: 0 -50%;
+}
+.xr-part::before { content: ""; position: absolute; left: 0; top: 50%; width: 20px; height: 1px; background: currentColor; opacity: 0.7; }
+.xr-part--l { padding: 0 26px 0 0; text-align: right; translate: -100% -50%; }
+.xr-part--l::before { left: auto; right: 0; }
+/* they're placed for the hero's shot: once the story's camera moves in, they go (Robot sets is-away) */
+.xr-part { transition: opacity 0.35s var(--ease-soft), visibility 0s; }
+.xr-part.is-away { opacity: 0; visibility: hidden; transition: opacity 0.35s var(--ease-soft), visibility 0s 0.35s; }
+html.xray .u-section {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 96px 96px;
+}

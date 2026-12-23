@@ -26,13 +26,19 @@ export default function Ribbon() {
     let on = false;
     const io = new IntersectionObserver(([e]) => (on = e.isIntersecting));
     io.observe(el);
+    // each track holds its shots twice, so half a track is one seamless loop; measured when it resizes, never per frame
+    const half = tracks.map((t) => t.scrollWidth / 2);
+    const ro = new ResizeObserver(() => tracks.forEach((t, i) => (half[i] = t.scrollWidth / 2)));
+    tracks.forEach((t) => ro.observe(t));
+    let speed = 1;
     const tick = (_: number, dt: number) => {
       if (!on) return;
-      const push = 1 + Math.min(Math.abs(getLenis()?.velocity ?? 0) * 0.12, 6);
+      // faster while the page scrolls, easing up and back rather than jumping
+      speed += (1 + Math.min(Math.abs(getLenis()?.velocity ?? 0) * 0.12, 6) - speed) * 0.08;
       tracks.forEach((t, i) => {
-        const half = t.scrollWidth / 2; // each track holds its shots twice, so half a track is one seamless loop
-        x[i] = (x[i] - (i ? -1 : 1) * 0.045 * dt * push) % half;
-        if (x[i] > 0) x[i] -= half;
+        if (!half[i]) return;
+        x[i] = (x[i] - (i ? -1 : 1) * 0.045 * dt * speed) % half[i];
+        if (x[i] > 0) x[i] -= half[i];
         t.style.transform = `translate3d(${x[i]}px,0,0)`;
       });
     };
@@ -40,11 +46,12 @@ export default function Ribbon() {
     return () => {
       gsap.ticker.remove(tick);
       io.disconnect();
+      ro.disconnect();
     };
   }, []);
 
   return (
-    <section ref={root} className="rb u-section" data-theme="light" aria-label="Guests at Astro events">
+    <section ref={root} data-sheet="Guests" className="rb u-section pl-seam" data-theme="dark" aria-label="Guests at Astro events">
       <div className="rb__rows">
         {ROWS.map((row, i) => (
           <div key={i} className={`rb__row rb__row--${i}`}>

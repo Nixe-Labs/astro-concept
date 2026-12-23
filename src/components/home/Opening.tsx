@@ -1,41 +1,31 @@
 "use client";
 import "@/styles/in.css";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { site } from "@/lib/content";
-import { flash } from "@/lib/flash";
 import { gsap } from "@/lib/motion";
-import { framing, isPortrait, live, rig, setShot, SHOTS, toHero } from "@/lib/rig";
+import { isPortrait, live, rig, ROLL, screenX, toHero, worldXAt } from "@/lib/rig";
 import { lockScroll } from "@/lib/scroll";
 import { INTRO_KEY } from "@/lib/session";
-import { sound } from "@/lib/sound";
 import { useStage, useTierReady } from "@/lib/stage";
 
 const SKIPS = ["pointerdown", "wheel", "touchmove", "keydown"] as const;
-// Skip is on screen from first paint, before hydration: note any skip from then on, for the mount to act on
+const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
+// a tap, wheel or key from first paint, before hydration, is noted for the mount to act on
 const EARLY_SKIP = `(function(){var d=document.documentElement;if(d.dataset.intro==="1")${JSON.stringify(SKIPS)}.forEach(function(t){addEventListener(t,function(){d.dataset.introSkip="1"},{once:true,passive:true,capture:true})})})()`;
-const WAIT = 4000; // ms the 3D scene gets to draw its first frame before the opening cuts straight to the flash
-
-const pad = (n: number) => String(n).padStart(2, "0");
-/** HH:MM:SS:FF at 25 fps. */
-const timecode = (ms: number) => {
-  const f = Math.floor(ms / 40);
-  return `00:${pad(Math.floor(f / 1500) % 60)}:${pad(Math.floor(f / 25) % 60)}:${pad(f % 25)}`;
-};
+const WAIT = 2500; // ms the 3D scene gets to draw its first frame; any later and Astro is simply in place
+const CAP = 7000; // ms after which the page is handed back, whatever happened
 
 // An unmount mid-opening hands over on the next tick; StrictMode's dev remount comes first and cancels it.
 let handOverLater = 0;
 
 /**
- * The opening, one continuous shot (spec: astro-3d-redesign): letterbox bars, a running timecode, black. The studio
- * lights clack on bank by bank, Astro's eyes flicker on and blink, it waves hello, the camera pulls back as the screen
- * wakes; it smiles, the flash fires, the bars open on the hero. Any tap, wheel or key skips to the flash.
- * The overlay is server HTML that only html[data-intro="1"] shows (the head script decides before first paint).
+ * The opening (spec: astro-3d-redesign, "Astro rolls in"): the bright studio, empty; Astro rolls in from the left,
+ * turned the way it's going, and the headline is drafted in its wake (each line's outline reaches Astro's trailing edge
+ * on screen). It turns to face you and smiles at its spot, the lines it didn't reach finish typing, the words fill in,
+ * and the rest of the hero fades up. Any tap, wheel or key skips to the end. Where the 3D is late or a still, Astro is
+ * simply there and the headline drafts in on its own (RackTitle).
  */
 export default function Opening() {
-  const root = useRef<HTMLDivElement>(null);
-  const clock = useRef<HTMLSpanElement>(null);
-  const status = useRef<HTMLSpanElement>(null);
-  const run = useRef<{ fire: (e?: Event) => void; start: () => void } | null>(null);
+  const run = useRef<{ end: (e?: Event) => void; roll: () => void } | null>(null);
   const scene = useStage((s) => s.scene);
   const tierReady = useTierReady();
 
@@ -43,7 +33,7 @@ export default function Opening() {
     clearTimeout(handOverLater);
     const html = document.documentElement;
     const handOver = () => {
-      html.dataset.intro = "0"; // in.css hides the overlay
+      html.dataset.intro = "0"; // in.css lets the page scroll and brings the header back
       lockScroll(false);
       useStage.setState({ intro: "done" });
     };
@@ -57,131 +47,134 @@ export default function Opening() {
       sessionStorage.setItem(INTRO_KEY, "1");
     } catch {}
     lockScroll(true);
-    // lights off, close on the head
-    setShot(SHOTS.face);
-    Object.assign(rig, {
-      power: 0, stage: 0, screen: 0, blink: 0, smile: 0, face: "ring", wave: 0, dance: 0, print: 0,
-      frameX: 0, frameY: 0, back: isPortrait() ? 1.42 : 1, turn: 0, glide: 0,
-    });
+    // the lit studio on the hero shot; Astro waits just off-screen to the left, turned the way it will roll
+    const tall = isPortrait();
+    const box = document.querySelector(".st-canvas")?.getBoundingClientRect();
+    const w = box?.width || innerWidth, h = box?.height || innerHeight;
+    toHero();
+    Object.assign(rig, { dance: 0, turn: ROLL.turn, glide: worldXAt(-40, w, h, tall) - ROLL.half });
     live.primed = false;
 
-    const t0 = performance.now();
-    const ticker = setInterval(() => {
-      if (clock.current) clock.current.textContent = timecode(performance.now() - t0);
-    }, 40);
-    const say = (s: string) => () => {
-      if (status.current) status.current.textContent = s;
-      sound.tick();
-    };
-    // a bank of studio lights clacks on
-    const bank = (v: number) => () => {
-      rig.stage = v;
-      sound.tick();
+    const title = document.getElementById("st-hero-t");
+    const inks = [...(title?.querySelectorAll<HTMLElement>(".ui-rack__ink") ?? [])];
+    const done = inks.map(() => 0); // how much of each word is written, 0 → 1; it never goes back
+    const write = (i: number, p: number) => {
+      done[i] = Math.max(done[i], Math.min(1, p));
+      inks[i].style.setProperty("--p", String(done[i]));
+      inks[i].style.setProperty("--c", done[i] > 0 && done[i] < 1 ? "1" : "0"); // the caret shows while it types
+      if (done[i] === 1) inks[i].classList.add("is-filled"); // written: it fills in
     };
 
-    let fired = false;
+    let ended = false;
     let tl: gsap.core.Timeline | null = null;
-    const fallback = setTimeout(() => fire(), WAIT);
-    const onSkip = (e: Event) => fire(e);
+    let follow: (() => void) | null = null;
+    const wait = setTimeout(() => end(), WAIT);
+    const cap = setTimeout(() => end(), CAP);
+    const onSkip = (e: Event) => {
+      // the wheel, swipe or scroll key that skips must not also scroll the page it hands back (nor reach Lenis)
+      if (e.type === "wheel" || e.type === "touchmove" || SCROLL_KEYS.has((e as KeyboardEvent).key)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      end(e);
+    };
     const stop = () => {
-      clearInterval(ticker);
-      clearTimeout(fallback);
-      SKIPS.forEach((e) => removeEventListener(e, onSkip));
+      clearTimeout(wait);
+      clearTimeout(cap);
+      SKIPS.forEach((e) => removeEventListener(e, onSkip, true));
+      if (follow) gsap.ticker.remove(follow);
     };
 
-    async function fire(skippedBy?: Event) {
-      if (fired) return;
-      fired = true;
+    function end(skippedBy?: Event) {
+      if (ended) return;
+      ended = true;
       stop();
       tl?.kill();
-      // the tap that skipped must not land on whatever the overlay was covering
-      if (skippedBy) {
+      // the tap that skipped must not press whatever it landed on: its click is swallowed, waited for until half a
+      // second after the pointer comes up (a busy page can be slow to deliver it; a drag never sends one)
+      if (skippedBy?.type === "pointerdown") {
         const swallow = (e: Event) => (e.preventDefault(), e.stopPropagation());
+        const release = () => setTimeout(() => removeEventListener("click", swallow, true), 500);
         addEventListener("click", swallow, { capture: true, once: true });
-        setTimeout(() => removeEventListener("click", swallow, true), 600);
+        addEventListener("pointerup", release, { capture: true, once: true });
+        addEventListener("pointercancel", release, { capture: true, once: true });
       }
+      // a headline Astro started writing finishes here; one it never reached drafts in on its own once handed over
+      if (title?.classList.contains("is-driven")) inks.forEach((_, i) => write(i, 1));
+      toHero(); // Astro eases the rest of the way to its spot (the camera rig damps it)
+      if (!tl) live.primed = false; // it never rolled: it's simply in its spot, not sliding in from where it waited
       rig.smile = 1;
-      await flash({ streak: true }); // resolves at the peak: change the scene under the white
-      toHero();
-      rig.smile = 1;
-      root.current?.classList.add("is-out");
-      handOver();
       gsap.delayedCall(1, () => void (rig.smile = 0));
+      handOver();
     }
 
-    function start() {
-      if (tl || fired) return;
-      clearTimeout(fallback);
-      const fr = framing(isPortrait());
-      tl = gsap.timeline({ onComplete: () => void fire() })
-        .call(say("Lights"), [], 0.3)
-        .call(bank(0.34), [], 0.45)
-        .call(bank(0.67), [], 0.8)
-        .call(bank(1), [], 1.15)
-        .call(say("Power on"), [], 1.55)
-        .to(rig, { power: 1, duration: 0.6, ease: "none" }, 1.55)
-        .to(rig, { blink: 1, duration: 0.07, repeat: 1, yoyo: true, ease: "power1.in" }, 2.25)
-        .call(say("Hello"), [], 2.45)
-        .set(rig, { face: "happy" }, 2.45)
-        .to(rig, { wave: 1, duration: 0.45, ease: "back.out(1.6)" }, 2.45)
-        .to(rig, { wave: 0, duration: 0.5, ease: "power2.inOut" }, 3.75)
-        .to(rig.cam, { ...SHOTS.hero, duration: 2.1, ease: "power3.inOut" }, 3.1)
-        .to(rig, { ...fr, duration: 2.1, ease: "power3.inOut" }, 3.1)
-        .to(rig, { screen: 1, duration: 0.5, ease: "power2.out" }, 3.6)
-        .set(rig, { face: "ring" }, 4.3)
-        .call(say("Smile"), [], 4.75)
-        .set(rig, { smile: 1 }, 4.8)
-        .to({}, { duration: 0.45 });
+    /** Astro's at its spot: the words it didn't reach type to their end (and fill), and the page is handed back. */
+    function arrive() {
+      if (follow) gsap.ticker.remove(follow);
+      follow = null;
+      const left = done.some((p) => p < 1);
+      inks.forEach((_, i) => {
+        const p = { v: done[i] };
+        gsap.to(p, { v: 1, duration: 0.35, ease: "none", onUpdate: () => write(i, p.v) });
+      });
+      gsap.delayedCall(left ? 0.4 : 0.05, () => end());
     }
 
-    SKIPS.forEach((e) => addEventListener(e, onSkip, { passive: true }));
-    run.current = { fire, start };
+    function roll() {
+      if (tl || ended) return;
+      clearTimeout(wait);
+      title?.classList.add("is-driven");
+      const words = inks.map((el) => el.getBoundingClientRect());
+      const stop = screenX(-ROLL.half, w, h, tall); // where Astro's trailing edge comes to rest
+      // each frame every word is written up to Astro's trailing edge; on a row reaching past where that edge stops (the
+      // copy under Astro on a phone) the edge is sped up, so the row is written by the time Astro arrives
+      const rows = words.map((r) => {
+        const row = words.filter((o) => Math.abs(o.top - r.top) < r.height / 2);
+        const left = Math.min(...row.map((o) => o.left)), right = Math.max(...row.map((o) => o.right));
+        return { left, gain: (right - left) / Math.max(1, Math.min(right, stop) - left) };
+      });
+      follow = () => {
+        const edge = screenX(live.glide - ROLL.half, w, h, tall);
+        words.forEach((r, i) => write(i, (rows[i].left + (edge - rows[i].left) * rows[i].gain - r.left) / r.width));
+      };
+      gsap.ticker.add(follow);
+      tl = gsap.timeline()
+        .to(rig, { glide: 0, duration: ROLL.duration, ease: "power2.out" }, 0)
+        .to(rig, { turn: 0, duration: 1, ease: "power2.inOut" }, 1.2)
+        .set(rig, { smile: 1 }, 2)
+        .call(arrive, [], ROLL.duration + 0.15);
+    }
+
+    SKIPS.forEach((e) => addEventListener(e, onSkip, { capture: true, passive: false }));
+    run.current = { end, roll };
+    if (html.dataset.introSkip === "1") end(); // skipped before the page was up
 
     return () => {
       stop();
       tl?.kill();
-      if (!fired) handOverLater = window.setTimeout(handOver, 0);
+      if (!ended) handOverLater = window.setTimeout(handOver, 0);
     };
   }, []);
 
-  // the shot starts once the scene has drawn; with no 3D on this device (a still instead), a short cut to the flash
+  // Astro rolls once the scene has drawn; if the device is downgraded to the still meanwhile, it's simply there
   const lastScene = useRef(scene);
   useEffect(() => {
-    if (scene === "ready") run.current?.start();
-    // the device was downgraded to the still while the shot ran (a change to "none", not the "none" it starts on)
-    if (scene === "none" && lastScene.current !== "none" && useStage.getState().intro === "playing") run.current?.fire();
+    if (scene === "ready") run.current?.roll();
+    if (scene === "none" && lastScene.current !== "none") run.current?.end();
     lastScene.current = scene;
   }, [scene]);
+  // no 3D on this device (a still): nothing to roll. Checked after this commit's effects, once Stage has chosen.
   useEffect(() => {
     if (!tierReady) return;
-    const t = setTimeout(() => useStage.getState().scene === "none" && run.current?.fire(), 1400);
-    return () => clearTimeout(t);
-  }, [tierReady]);
-
-  // a skip noted before hydration fires once the shell (and its flash) is up
-  useEffect(() => {
-    if (!tierReady || document.documentElement.dataset.introSkip !== "1") return;
-    const t = setTimeout(() => run.current?.fire());
+    const t = setTimeout(() => useStage.getState().scene === "none" && run.current?.end());
     return () => clearTimeout(t);
   }, [tierReady]);
 
   return (
-    <div ref={root} className="in" data-lenis-prevent>
-      <div className="in__bar in__bar--top" aria-hidden>
-        <span>{site.name}</span>
-        <span>Melbourne, AU</span>
-      </div>
-      <div className="in__bar in__bar--bottom">
-        <span className="in__rec t-mono" aria-hidden><i /> REC <span ref={clock}>00:00:00:00</span></span>
-        <span ref={status} className="in__status t-mono" aria-hidden>Standby</span>
-        {/* any tap, wheel or key skips (window listeners above); this is the visible, focusable way */}
-        <button type="button" className="in__skip" aria-label="Skip intro">Skip</button>
-      </div>
-      <script
-        type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: EARLY_SKIP }}
-      />
-    </div>
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: EARLY_SKIP }}
+    />
   );
 }

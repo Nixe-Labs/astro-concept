@@ -2,7 +2,9 @@
 
 .bk { padding: clamp(100px, 13vw, 190px) 0 clamp(80px, 10vw, 140px); }
 .bk__wrap { display: grid; gap: 56px; }
-.bk__title { font-size: clamp(2.5rem, 4.6vw, 5rem); margin-top: 18px; max-width: 8em; } /* "unforgettable?" must fit its column */
+.bk__astro { display: none; }
+@media (min-width: 1000px) { .bk__astro { display: block; width: min(56%, 280px); margin-top: clamp(36px, 4vw, 56px); } }
+.bk__title { font-size: clamp(1.8rem, 3.9vw, 4.3rem); margin-top: 18px; max-width: 10em; } /* "UNFORGETTABLE?" must fit its column */
 .bk__sub { margin-top: 24px; max-width: 26em; }
 .bk-reach { display: grid; gap: 8px; margin-top: 40px; color: var(--fg-2); }
 .bk-reach .t-label { margin-bottom: 6px; }

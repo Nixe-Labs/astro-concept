@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import RackTitle from "@/components/ui/RackTitle";
 import { features, notTypical } from "@/lib/content";
 import { flash } from "@/lib/flash";
@@ -9,6 +9,9 @@ import { framing, isPortrait, poseAt, rig, SNAP_AT } from "@/lib/rig";
 import { sound } from "@/lib/sound";
 import { useStage } from "@/lib/stage";
 import { screenClip } from "./Stage";
+
+/** Screens of scroll between beats (st.css overlaps each beat's full-screen box to match). */
+const STEP = 0.6;
 
 const BEATS = [
   { title: "It roams.", copy: `${notTypical.corner} ${notTypical.floor}` },
@@ -32,16 +35,28 @@ const PILE: [number, number, number][] = [
 export default function Story() {
   const root = useRef<HTMLElement>(null);
   const rain = useRef<HTMLDivElement>(null);
+  const [floor, setFloor] = useState(false);
   const done = useStage((s) => s.intro === "done");
 
   // scroll → rig, once the opening has handed the camera over
   useEffect(() => {
     if (!done) return;
     const stage = root.current?.closest<HTMLElement>(".st");
+    const beats = [...(root.current?.querySelectorAll<HTMLElement>(".st-beat") ?? [])];
+    const hero = document.getElementById("top");
     if (!stage) return;
     let last = 0, raf = 0, flashedAt = -1e4, printed = 0;
     const apply = () => {
-      const s = Math.max(0, -stage.getBoundingClientRect().top / innerHeight);
+      const s = Math.max(0, -stage.getBoundingClientRect().top / (innerHeight * STEP));
+      // one beat speaks at a time: the one the camera is on; the hero's words step aside for the first, and the
+      // rain's headline waits until the camera has turned to the floor
+      const cur = Math.round(s);
+      beats.forEach((b, i) => {
+        b.classList.toggle("is-in", i + 1 === cur);
+        b.querySelector(".ui-rack")?.classList.toggle("is-in", i + 1 === cur); // its title drafts each time it speaks
+      });
+      hero?.toggleAttribute("data-past", cur >= 1); // an attribute React doesn't manage (it owns the hero's class)
+      setFloor(s >= BEATS.length + 0.6);
       const p = poseAt(s);
       const fr = framing(isPortrait(), s);
       Object.assign(rig.cam, p.shot);
@@ -55,9 +70,11 @@ export default function Story() {
       rig.print = p.print;
       rig.dance = s < 0.35 ? 1 : 0;
       screenClip.current = p.clip;
-      if (!printed && p.print > 0) sound.printer(1400);
+      // effects belong to arriving at a beat, not to jumping past it (a link, Home/End): the print's whirr only while it
+      // slides, the flash only when the scroll lands at the snap
+      if (!printed && p.print > 0 && p.print < 1) sound.printer(1400);
       printed = p.print;
-      if (last < SNAP_AT && s >= SNAP_AT && performance.now() - flashedAt > 1500) {
+      if (last < SNAP_AT && s >= SNAP_AT && s < SNAP_AT + 1 && performance.now() - flashedAt > 1500) {
         flashedAt = performance.now();
         rig.smile = 1;
         void flash({ strength: 0.85 }).then(() => gsap.delayedCall(0.8, () => void (rig.smile = 0)));
@@ -77,17 +94,6 @@ export default function Story() {
       removeEventListener("resize", onScroll);
     };
   }, [done]);
-
-  // each beat's copy rises in as it reaches the middle of the screen
-  useEffect(() => {
-    const els = root.current?.querySelectorAll(".st-beat");
-    if (!els) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-in", e.isIntersecting)), {
-      rootMargin: "-30% 0px -30% 0px",
-    });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
 
   // the prints fall from above the screen, tumbling, and land in the pile (scrubbed: scroll back and they fly up)
   useEffect(() => {
@@ -112,14 +118,14 @@ export default function Story() {
   }, []);
 
   return (
-    <section ref={root} id="how" className="st-story" aria-labelledby="st-story-t">
+    <section ref={root} id="how" data-sheet="How it works" className="st-story" aria-labelledby="st-story-t">
       <h2 id="st-story-t" className="u-sr">{notTypical.title}</h2>
       {BEATS.map((b, i) => (
         <article key={b.title} className="st-beat">
           <div className="u-wrap st-beat__wrap">
             <div className="st-beat__card">
               <p className="t-label st-beat__n">{String(i + 1).padStart(2, "0")} / 04{i === 0 ? ` · ${notTypical.title}` : ""}</p>
-              <h3 className="t-display st-beat__t">{b.title}</h3>
+              <RackTitle as="h3" className="t-display st-beat__t" lines={[b.title]} play={false} />
               <p className="t-lead st-beat__copy">{b.copy}</p>
             </div>
           </div>
@@ -127,9 +133,9 @@ export default function Story() {
       ))}
       <div ref={rain} className="st-rain">
         <div className="st-rain__pin">
-          <div className="u-wrap st-rain__head">
+          <div className={`u-wrap st-rain__head${floor ? " is-in" : ""}`}>
             <p className="t-label">{features[1].title}</p>
-            <RackTitle className="t-display st-rain__t" lines={["Memories,", "delivered instantly."]} />
+            <RackTitle className="t-display st-rain__t" lines={["Memories,", "delivered instantly."]} play={floor} />
           </div>
           <div className="st-rain__pile">
             {RAIN.map((c, i) => (

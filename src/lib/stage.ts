@@ -10,6 +10,8 @@ interface StageState {
   /** The 3D scene: "ready" once its first frames have drawn. */
   scene: "none" | "loading" | "ready";
   menuOpen: boolean;
+  /** The X-ray view (Xray.tsx): the page as an engineering drawing of itself. */
+  xray: boolean;
 }
 
 // null on server and client alike so the first render hydrates cleanly; CSS reads html[data-tier] (set before paint)
@@ -25,6 +27,7 @@ export const useStage = create<StageState>(() => ({
   intro: initialIntro(),
   scene: "none",
   menuOpen: false,
+  xray: false,
 }));
 
 /** The device tier. "light" until the probe has decided, so the first render is always the safe one. */

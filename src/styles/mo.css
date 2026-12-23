@@ -1,33 +1,52 @@
-/* Moments: a magazine spread of their reels and photos. Prefix mo-. */
+/* Moments: one screen where their photos fly in and settle into a ring that turns as you scroll past (full tier);
+   a plain grid of the same photos everywhere else. The head script sets the tier before first paint; a device the
+   frame-rate probe downgrades later switches to the grid. Prefix mo-. */
 
-.mo { padding: clamp(80px, 12vw, 180px) 0 clamp(100px, 14vw, 200px); overflow: clip; }
-.mo-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 14px; align-items: start; }
-.mo-item figure { display: grid; gap: 10px; will-change: transform; }
-.mo-item figcaption { font: 500 0.82rem/1.35 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--fg-2); max-width: 28em; }
-.mo-item__media { position: relative; overflow: hidden; border-radius: 3px; background: var(--bone-3); }
-.mo-item__media > img, .mo-item__media > .ui-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.mo-item__media > img, .mo-item__media .ui-video__poster, .mo-item__media .ui-video__el { transition: transform 1.2s var(--ease-out); }
-.mo-item__media:hover > img, .mo-item__media:hover .ui-video__poster, .mo-item__media:hover .ui-video__el { transform: scale(1.04); }
-.mo-item__tag {
-  position: absolute; left: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px;
-  border-radius: 3px; background: rgb(11 11 12 / 0.55); color: #fff; font: 700 0.6rem/1 var(--f-body); letter-spacing: 0.08em;
-  text-transform: uppercase; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+.mo { position: relative; padding: clamp(80px, 12vw, 160px) 0 clamp(90px, 12vw, 170px); }
+.mo-title { font-size: var(--t-h1); margin: 16px 0 clamp(28px, 5vh, 44px); }
+.mo-copy { position: relative; z-index: 1; }
+
+/* ---------- the ring (full tier): one screen, the canvas behind the copy ---------- */
+html[data-tier="full"] .mo { height: 100lvh; padding: 0; }
+.mo-deck { display: none; }
+html[data-tier="full"] .mo-frame { position: relative; height: 100%; overflow: hidden; }
+html[data-tier="full"] .mo-deck { display: block; position: absolute; inset: 0; }
+.mo-deck canvas[data-cursor] { cursor: pointer; }
+html[data-tier="full"] .mo-copy {
+  height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding-top: var(--nav-h); pointer-events: none;
 }
-.mo-item__open { position: absolute; inset: 0; z-index: 3; }
-/* phones: two staggered columns; landscape photos take the full width */
-.mo-item:nth-child(even) { margin-top: 56px; }
-.mo-item--2, .mo-item--5 { grid-column: 1 / -1; margin-top: 0; }
-@media (min-width: 900px) {
-  .mo-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; }
-  .mo-item { margin-top: 0; }
-  .mo-item:nth-child(even) { margin-top: 0; }
-  .mo-item--1 { grid-column: 1 / span 3; margin-top: 4vw; }
-  .mo-item--2 { grid-column: 5 / span 5; margin-top: 0; }
-  .mo-item--3 { grid-column: 11 / span 2; margin-top: 12vw; }
-  .mo-item--4 { grid-column: 2 / span 3; margin-top: 8vw; }
-  .mo-item--5 { grid-column: 6 / span 6; margin-top: 10vw; }
-  .mo-item--6 { grid-column: 1 / span 3; margin-top: 6vw; }
-  .mo-item--7 { grid-column: 5 / span 3; margin-top: 2vw; }
-  .mo-item--8 { grid-column: 9 / span 3; margin-top: 12vw; }
-  .mo-item--9 { grid-column: 4 / span 3; margin-top: 4vw; }
+html[data-tier="full"] .mo-copy > * { pointer-events: auto; }
+/* cards passing behind the copy fade out under it */
+html[data-tier="full"] .mo-frame::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 52vw; pointer-events: none;
+  background: linear-gradient(90deg, var(--bg) 62%, transparent);
+}
+
+/* tall screens: the copy on top, the ring below it */
+@media (max-aspect-ratio: 9/10) {
+  html[data-tier="full"] .mo-copy { justify-content: flex-start; padding-top: calc(var(--nav-h) + 16px); }
+  html[data-tier="full"] .mo-frame::after {
+    inset: 0 0 auto; width: auto; height: 40%; background: linear-gradient(var(--bg) 62%, transparent);
+  }
+  .mo-title { font-size: clamp(2rem, 9vw, 2.8rem); margin-bottom: 18px; }
+}
+
+/* short landscape screens (phones on their side): the copy stays beside the ring, compacted to fit the screen */
+@media (max-height: 500px) and (min-aspect-ratio: 9/10) {
+  html[data-tier="full"] .mo-copy { padding-top: calc(var(--nav-h) + 4px); }
+  .mo-title { font-size: clamp(1.7rem, 8vh, 2.4rem); margin: 8px 0 14px; }
+}
+
+/* ---------- the grid (light and calm tiers, and no JS) ---------- */
+html[data-tier="full"] .mo-grid { display: none; }
+.mo-grid { list-style: none; padding: 0; margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 900px) { .mo-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; } }
+.mo-grid__item { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 3px; background: var(--line); }
+.mo-grid__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+.mo-grid__item:hover img { transform: scale(1.04); }
+.mo-grid__tag {
+  position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px;
+  border-radius: 3px; background: rgb(11 11 12 / 0.55); color: #fff; font: 700 0.55rem/1 var(--f-body); letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

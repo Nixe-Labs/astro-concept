@@ -9,7 +9,7 @@ export interface Shot { x: number; y: number; z: number; tx: number; ty: number;
 export const rig = {
   /** 0 dark → 1 on: eyes, face rim, ear lights */
   power: 0,
-  /** the studio lights, 0 (black) → 1 (the white studio); the opening snaps them on in banks */
+  /** the studio lights, 0 (black) → 1 (the white studio); the opening fades them up */
   stage: 0,
   /** the screen's brightness, 0 → 1 */
   screen: 0,
@@ -38,10 +38,16 @@ export const rig = {
   frameY: 0,
   /** how much further back the camera stands than the shot says (tall screens need more room) */
   back: 1,
+  /** 0 → 1: the X-ray view (xrayMode.ts): the studio goes dark and Astro turns to a see-through wireframe */
+  xray: 0,
 };
 
+/** How lit the studio is through the X-ray view's fade (0 → 1): near black (0.06) by halfway, where Astro swaps
+ * surfaces (AstroScene's lights, and the stage's words, which change ink as it passes 0.5). */
+export const studioLit = (xray: number) => Math.max(0.06, 1 - 1.9 * xray);
+
 /** What the scene actually shows: rig's camera, framing, turn and glide, eased toward each frame (AstroScene writes it). */
-export const live = { cam: { ...rig.cam }, frameX: 0, frameY: 0, back: 1, turn: 0, glide: 0, primed: false };
+export const live = { cam: { ...rig.cam }, frameX: 0, frameY: 0, back: 1, turn: 0, glide: 0, xray: 0, primed: false };
 
 /** Shots, in world units (Astro stands about 5.2 tall, facing +z). A portrait screen stands further back (AstroScene). */
 export const SHOTS = {
@@ -71,6 +77,30 @@ export const framing = (portrait: boolean, story = 0) => {
 
 export const isPortrait = () => innerWidth / innerHeight < 0.9;
 
+/** Astro's roll onto the hero (the opening): its half-width with the arms (world units), its heading while it rolls
+ * (radians, toward +x), and the roll's length (s). */
+export const ROLL = { half: 0.95, turn: 0.9, duration: 2.2 };
+
+/** Half the hero shot's visible width (world units) at Astro's depth, and its framing, on a w × h canvas. */
+const heroView = (w: number, h: number, tall: boolean) => {
+  const s = SHOTS.hero, f = framing(tall);
+  const depth = Math.hypot(s.x - s.tx, s.y - s.ty, s.z - s.tz) * f.back;
+  return { half: depth * Math.tan((s.fov * Math.PI) / 360) * (w / h), frameX: f.frameX };
+};
+
+/** Where a world x at Astro's depth lands on the hero shot, in px across a w × h canvas (the camera faces straight
+ * down -z there, so x alone decides it). */
+export function screenX(worldX: number, w: number, h: number, tall: boolean) {
+  const v = heroView(w, h, tall);
+  return w * (0.5 + worldX / v.half / 2 + v.frameX);
+}
+
+/** The world x at Astro's depth that lands at px (screenX's inverse). */
+export function worldXAt(px: number, w: number, h: number, tall: boolean) {
+  const v = heroView(w, h, tall);
+  return (px / w - 0.5 - v.frameX) * 2 * v.half;
+}
+
 /** Lights up and on the hero shot, instantly (no opening, or the opening skipped). */
 export function toHero() {
   setShot(SHOTS.hero);
@@ -80,7 +110,7 @@ export function toHero() {
 // ---------- the scroll story (Story.tsx) ----------
 
 /**
- * Where the camera and Astro are at each beat (beat k is centred at s = k screens down the stage; 0 is the hero), the
+ * Where the camera and Astro are at each beat (beat k is at s = k: k × Story's STEP screens down the stage; 0 is the hero), the
  * screen's clip and the eyes. The last key, past the four beats, is the floor the prints rain onto.
  */
 const KEYS: { shot: Shot; turn: number; glide: number; fx: number; face: Face; clip: number }[] = [

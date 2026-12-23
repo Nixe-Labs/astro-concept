@@ -15,7 +15,7 @@ export default function Footer() {
     { label: "TikTok", href: site.tiktok, icon: <TikTok size={18} /> },
   ];
   return (
-    <footer className="sh-footer" data-theme="dark">
+    <footer className="sh-footer" data-theme="dark" data-sheet="Follow">
       <div className="u-wrap">
         <div className="sh-footer__cols">
           <div className="sh-footer__col sh-footer__follow">

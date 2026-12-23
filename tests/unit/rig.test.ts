@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { framing, poseAt, SHOTS } from "../../src/lib/rig.ts";
+import { framing, poseAt, screenX, SHOTS, worldXAt } from "../../src/lib/rig.ts";
 
 test("the story starts on the hero shot and holds each beat's shot around its beat", () => {
   assert.deepEqual(poseAt(0).shot, SHOTS.hero);
@@ -42,4 +42,12 @@ test("the eyes change with the beat, and the print slides out just before the la
   assert.equal(poseAt(3).print, 0);
   assert.ok(poseAt(3.65).print > 0 && poseAt(3.65).print < 1);
   assert.equal(poseAt(4).print, 1);
+});
+
+test("screenX: on the hero shot Astro's spot lands where the framing puts it, and further right means further right", () => {
+  assert.equal(screenX(0, 1440, 900, false), 1440 * 0.7); // beside the copy
+  assert.equal(screenX(0, 390, 844, true), 195); // centred on a phone
+  assert.ok(screenX(1, 1440, 900, false) > screenX(0, 1440, 900, false));
+  for (const x of [-6, -1.5, 0, 2.2]) for (const tall of [false, true])
+    assert.ok(Math.abs(worldXAt(screenX(x, 1440, 900, tall), 1440, 900, tall) - x) < 1e-9, `inverse at ${x}`);
 });

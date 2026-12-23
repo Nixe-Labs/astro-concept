@@ -7,7 +7,8 @@
 .rv-photo img.is-on { opacity: 1; scale: 1; }
 .rv-quote:not([hidden]) { animation: rv-in 0.9s var(--ease-out) both; }
 @keyframes rv-in { from { opacity: 0; transform: translateY(18px); } }
-.rv-quote__text { font-size: clamp(1.4rem, 2.3vw, 2.2rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 300; }
+/* a quote, not a headline: sentence case, though it shares the display face */
+.rv-quote__text { font-size: clamp(1.4rem, 2.3vw, 2.2rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 300; text-transform: none; }
 .rv-quote__text p + p { margin-top: 0.6em; }
 .rv-quote__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 26px; }
 .rv-quote__name { font-weight: 700; }

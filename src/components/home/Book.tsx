@@ -9,6 +9,8 @@ import { book, site } from "@/lib/content";
 import { flash } from "@/lib/flash";
 import { localToday, typeFromQuery, validateEnquiry, type EnquiryErrors, type EnquiryValues, type EventType } from "@/lib/form";
 import { sound } from "@/lib/sound";
+import NumLabel from "@/components/ui/NumLabel";
+import XrayAstro from "@/components/ui/XrayAstro";
 
 type Key = keyof EnquiryValues;
 
@@ -141,15 +143,16 @@ export default function Book() {
   );
 
   return (
-    <section id="book" className="u-section bk" data-theme="dark" aria-labelledby={id("t")}>
+    <section id="book" data-sheet="Book" className="u-section bk" data-theme="dark" aria-labelledby={id("t")}>
       <Suspense fallback={null}>
         <TypeParam onType={onType} />
       </Suspense>
       <div className="u-wrap bk__wrap">
         <div className="bk__head">
-          <p className="t-label">Book Astro</p>
+          <NumLabel n="06">Book Astro</NumLabel>
           <RackTitle as="h2" id={id("t")} className="t-display bk__title" lines={TITLE} />
           <p className="t-lead bk__sub">{book.sub}</p>
+          <XrayAstro view="three-quarter" className="bk__astro" />
           <div className="bk-reach">
             <h3 className="t-label">{book.reachOut}</h3>
             <a href={`mailto:${site.email}`} data-cursor="link">{site.email}</a>

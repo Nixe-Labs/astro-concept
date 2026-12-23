@@ -23,8 +23,8 @@ export default function Home() {
       <Occasions />
       <Moments />
       <Steps />
-      <Included />
-      <Reviews />
+      <Included n="04" />
+      <Reviews num="05" />
       <Book />
     </>
   );

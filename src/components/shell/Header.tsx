@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Logo from "@/components/ui/Logo";
 import SoundToggle from "@/components/ui/SoundToggle";
+import { XrayToggle } from "@/components/shell/Xray";
 import CtaButton from "@/components/ui/CtaButton";
 import SmartLink from "@/components/ui/SmartLink";
 import { occasions, site } from "@/lib/content";
@@ -30,9 +31,16 @@ export default function Header() {
     const html = document.documentElement;
     const theme = () => {
       const h = bar.current;
-      const under = document.elementsFromPoint(innerWidth / 2, (h?.offsetHeight ?? 60) / 2)
-        .find((el) => !h?.contains(el) && el.closest("[data-theme]"));
-      html.dataset.nav = under?.closest<HTMLElement>("[data-theme]")?.dataset.theme ?? "dark";
+      const y = (h?.offsetHeight ?? 60) / 2;
+      // a night section's seam bows into the paper below it, by a seam's depth under the middle (ui.css)
+      const seam = parseFloat(getComputedStyle(html).getPropertyValue("--seam")) || 0;
+      const bulge = [...document.querySelectorAll<HTMLElement>(".pl-seam")].find((s) => {
+        const b = s.getBoundingClientRect().bottom;
+        return b <= y && y < b + seam;
+      });
+      const under = bulge ?? document.elementsFromPoint(innerWidth / 2, y)
+        .find((el) => !h?.contains(el) && el.closest("[data-theme]"))?.closest<HTMLElement>("[data-theme]");
+      html.dataset.nav = under?.dataset.theme ?? "dark";
     };
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -110,6 +118,7 @@ export default function Header() {
             ))}
           </div>
           <div className="sh-nav__right">
+            <XrayToggle variant="nav" />
             <SoundToggle />
             <CtaButton href={book} size="sm" className="sh-nav__cta">Book your event</CtaButton>
             <button ref={burger} type="button" className="sh-burger sh-nav__burger" aria-expanded={menuOpen} aria-controls="sh-menu"

@@ -13,7 +13,7 @@ export default function Hero() {
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(done), [done]);
   return (
-    <section id="top" className={`st-hero${shown ? " is-in" : ""}`} aria-labelledby="st-hero-t">
+    <section id="top" data-sheet="Cover" className={`st-hero${shown ? " is-in" : ""}`} aria-labelledby="st-hero-t">
       <div className="u-wrap st-hero__wrap">
         <p className="t-label st-hero__kicker st-fade">Roaming robot photo booths · Melbourne</p>
         <RackTitle

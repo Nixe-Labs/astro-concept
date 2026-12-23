@@ -1,10 +1,11 @@
 /* The ribbon: two tilted rows of guests' shots sliding opposite ways. Prefix rb-. */
 
-.rb { overflow: hidden; padding: clamp(40px, 8vh, 96px) 0; }
+/* clipped sideways only, so its seam can hang below it */
+.rb { overflow-x: clip; padding: clamp(40px, 8vh, 96px) 0; }
 .rb__rows { display: grid; gap: 14px; rotate: -3deg; margin-inline: -6vw; }
 .rb__row { overflow: visible; }
 .rb__track { display: flex; gap: 14px; width: max-content; will-change: transform; }
-.rb__track img { height: clamp(180px, 24vw, 360px); width: auto; object-fit: cover; border-radius: 4px; background: var(--bone-3); }
+.rb__track img { height: clamp(180px, 24vw, 360px); width: auto; object-fit: cover; border-radius: 4px; background: var(--line); }
 .rb__row--1 .rb__track img { height: clamp(220px, 30vw, 440px); }
 /* the reels' row starts part-way along, so the two rows don't line up */
 .rb__row--1 .rb__track { transform: translate3d(-30%, 0, 0); }
